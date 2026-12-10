@@ -1,7 +1,10 @@
 """Deterministic cold-chain calculations. The LLM calls these instead of doing arithmetic."""
+import csv
 import math
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
+LOGS_DIR = Path(__file__).parents[3] / "data" / "logs"
 GAS_CONSTANT = 8.3144  # J/(mol*K)
 DEFAULT_DELTA_H_KJ = 83.144  # activation energy commonly used for MKT, kJ/mol
 
@@ -41,3 +44,16 @@ def excursion_summary(temps_c: list[float], low_c: float, high_c: float,
         longest = max(longest, run)
     return ExcursionSummary(len(temps_c), below, above, longest, min(temps_c), max(temps_c),
                             mean_kinetic_temperature(temps_c))
+
+
+def list_logger_files() -> list[str]:
+    return sorted(p.stem for p in LOGS_DIR.glob("*.csv"))
+
+
+def load_logger_file(name: str) -> list[float]:
+    """Read temp_c from data/logs/<name>.csv. Names come from list_logger_files()."""
+    path = (LOGS_DIR / f"{name}.csv").resolve()
+    if path.parent != LOGS_DIR.resolve() or not path.exists():
+        raise ValueError(f"unknown logger file: {name}")
+    with open(path) as f:
+        return [float(r["temp_c"]) for r in csv.DictReader(f)]

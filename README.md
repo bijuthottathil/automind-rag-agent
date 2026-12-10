@@ -97,6 +97,18 @@ docker compose up               # full stack incl. MCP, Prometheus, Grafana
 | `deploy/k8s/` | Deployment, Service, HPA, Secret template |
 | `docs/decisions/` | Architecture decision records |
 
+## Data
+
+| Data | Size | Where |
+| --- | --- | --- |
+| Regulation corpus | 10 public PDFs, 405 pages (WHO TRS 961 Annex 9 + 7 technical supplements, WHO TRS 1025 Annex 7, ICH Q1 2026); EU GDP and 21 CFR 211/203 are manual downloads | `data/sources.yaml`, `make corpus` |
+| RAG golden set | 91 items: 66 single-hop, 10 multi-hop, 15 out-of-scope; every reference has a page and a verbatim evidence quote | `evals/golden.jsonl`, `make validate-golden` |
+| Agent golden set | 15 items with expected route, tools and tool-computed facts | `evals/agent_golden.jsonl` |
+| Red-team set | 4 injection, jailbreak, false-premise and fabrication prompts | `evals/redteam.jsonl` |
+| Logger files | 5 **synthetic** temperature logs with expected excursion summaries | `data/logs/`, `make logs` |
+
+Golden items were drafted by Claude from the source text and are marked `reviewed_by: null` until a human reviews them.
+
 ## Corpus and licensing
 
 All sources are public regulations and guidance (see `data/sources.yaml`). Check each publisher's reuse terms before hosting the demo. This project is not legal or regulatory advice.

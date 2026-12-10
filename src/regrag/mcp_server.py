@@ -39,6 +39,19 @@ def analyze_temperature_log(temps_c: list[float], low_c: float, high_c: float,
     return coldchain.excursion_summary(temps_c, low_c, high_c, interval_min).as_dict()
 
 
+@server.tool()
+def analyze_logger_file(name: str, low_c: float, high_c: float, interval_min: float) -> dict:
+    """Summarize a stored logger file (see the regrag://loggers resource)."""
+    temps = coldchain.load_logger_file(name)
+    return coldchain.excursion_summary(temps, low_c, high_c, interval_min).as_dict()
+
+
+@server.resource("regrag://loggers")
+def loggers() -> str:
+    """Names of the stored temperature logger files."""
+    return "\n".join(coldchain.list_logger_files())
+
+
 @server.resource("regrag://sources")
 def sources() -> str:
     """The list of regulation sources in the index."""

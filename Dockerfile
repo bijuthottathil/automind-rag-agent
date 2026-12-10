@@ -3,7 +3,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install ".[ui]"
+COPY prompts ./prompts
+COPY data/logs ./data/logs
+COPY data/sources.yaml ./data/sources.yaml
+# Editable install so prompts/ and data/ resolve relative to the source tree
+RUN pip install -e ".[ui]"
 COPY ui ./ui
 RUN useradd -m app && chown -R app /app
 USER app

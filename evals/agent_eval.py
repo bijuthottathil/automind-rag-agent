@@ -41,7 +41,18 @@ def run_case(graph, item: dict) -> tuple[dict, LLMTestCase]:
         tools_called=[ToolCall(name=t) for t in dict.fromkeys(tools)],
         expected_tools=[ToolCall(name=t) for t in item["expected_tools"]])
     return {"id": item["id"], "route": route, "route_ok": route == item["expected_route"],
-            "tools": tools}, case
+            "tools": tools, "facts_ok": facts_ok(answer, item.get("expected_facts", {}))}, case
+
+
+def facts_ok(answer: str, facts: dict) -> float | None:
+    """Share of expected tool-computed numbers (e.g. minutes above range, MKT) in the answer."""
+    if not facts:
+        return None
+    found = 0
+    for value in facts.values():
+        forms = {f"{value:g}", f"{value:.1f}", f"{value:.2f}"}
+        found += any(f in answer for f in forms)
+    return found / len(facts)
 
 
 def main() -> int:
@@ -85,7 +96,8 @@ def main() -> int:
 
     scores = {"route_accuracy": mean("route_ok"), "tool_correctness": mean("tool_correctness"),
               "faithfulness": mean("faithfulness"),
-              "regulatory_precision": mean("regulatory_precision")}
+              "regulatory_precision": mean("regulatory_precision"),
+              "tool_facts_accuracy": mean("facts_ok")}
     gates = yaml.safe_load((HERE / "thresholds.yaml").read_text())["agent_gates"]
     failed = [k for k, g in gates.items() if scores.get(k) is not None and scores[k] < g]
     (HERE / "reports" / "agent_latest.json").write_text(json.dumps(

@@ -44,6 +44,7 @@ jobs:
             ~/.cache/huggingface
           key: corpus-${{ hashFiles('data/sources.yaml') }}
       - run: python scripts/download_corpus.py
+      - run: python evals/validate_golden.py
       - run: psql "$DATABASE_URL" -f db/schema.sql
       - run: python -m regrag.ingest.pipeline data/raw
       - run: python evals/run_eval.py --limit 30

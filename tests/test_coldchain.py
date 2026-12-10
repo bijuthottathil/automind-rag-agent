@@ -18,3 +18,23 @@ def test_excursion_summary_counts_minutes_and_longest_run():
     assert s.minutes_below == 15
     assert s.longest_excursion_min == 30
     assert s.max_c == 10 and s.min_c == 1
+
+
+def test_synthetic_logger_files_match_manifest():
+    import json
+
+    from regrag.tools.coldchain import LOGS_DIR, list_logger_files, load_logger_file
+
+    manifest = json.loads((LOGS_DIR / "manifest.json").read_text())["files"]
+    assert set(list_logger_files()) == set(manifest)
+    for name, meta in manifest.items():
+        s = excursion_summary(load_logger_file(name), meta["low_c"], meta["high_c"],
+                              meta["interval_min"])
+        assert s.as_dict() == meta["expected"]
+
+
+def test_logger_loader_rejects_path_traversal():
+    from regrag.tools.coldchain import load_logger_file
+
+    with pytest.raises(ValueError):
+        load_logger_file("../../pyproject")

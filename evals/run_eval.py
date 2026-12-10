@@ -25,7 +25,6 @@ HERE = Path(__file__).parent
 
 def load_golden(limit: int | None) -> list[dict]:
     items = [json.loads(line) for line in (HERE / "golden.jsonl").read_text().splitlines() if line]
-    items = [i for i in items if "TODO" not in i["question"]]
     return items[:limit] if limit else items
 
 
@@ -37,18 +36,20 @@ def run(limit: int | None, use_ragas: bool) -> dict:
         ans = answer(item["question"], hits)
         latencies.append(time.perf_counter() - t0)
         pages = [(h.source, p) for h in hits for p in range(h.page_start, h.page_end + 1)]
+        refs = item["expected_refs"]
         in_scope = item["type"] != "out_of_scope"
-        cited_ok = [c.source == item.get("expected_source") and
-                    any(c.page_start <= p <= c.page_end for p in item["expected_pages"])
-                    for c in ans.citations]
+        # Retrieval: share of expected (source, page) refs found in the top k chunks
+        hit5 = (sum(hit_at_k(pages, r["source"], [r["page"]], 5) for r in refs) / len(refs)
+                if refs else None)
+        rr = max((reciprocal_rank(pages, r["source"], [r["page"]]) for r in refs), default=None)
+        # Citations: share of cited chunks that point at an expected ref
+        cited_ok = [any(c.source == r["source"] and c.page_start <= r["page"] <= c.page_end
+                        for r in refs) for c in ans.citations]
         rows.append({
-            "id": item["id"], "question": item["question"], "answer": ans.text,
-            "contexts": [h.text for h in hits], "reference": item["expected_answer"],
-            "in_scope": in_scope,
-            "hit_at_5": hit_at_k(pages, item["expected_source"], item["expected_pages"], 5)
-            if in_scope else None,
-            "rr_at_10": reciprocal_rank(pages, item["expected_source"], item["expected_pages"])
-            if in_scope else None,
+            "id": item["id"], "type": item["type"], "question": item["question"],
+            "answer": ans.text, "contexts": [h.text for h in hits],
+            "reference": item["expected_answer"], "in_scope": in_scope,
+            "hit_at_5": hit5, "rr_at_10": rr,
             "citation_ok": (sum(cited_ok) / len(cited_ok)) if cited_ok else None,
             "abstain_ok": abstention_correct(ans.text, not in_scope),
         })

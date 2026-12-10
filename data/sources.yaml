@@ -1,20 +1,46 @@
-# Public corpus. Download each PDF into data/raw/ and confirm its reuse terms
-# before you publish the demo. Fill in the official URLs from each publisher.
-- source: "EU GDP 2013/C 343/01"
-  title: "Guidelines on Good Distribution Practice of medicinal products for human use"
-  url: TODO
+# Public corpus. scripts/download_corpus.py saves each into data/raw/ (git-ignored).
+# Check each publisher's reuse terms before hosting a public demo.
+# `manual: true` = the site blocks automated downloads; save the PDF from a browser
+# into data/raw/ under the file name shown.
 - source: "WHO TRS 961 Annex 9"
   title: "Model guidance for the storage and transport of time- and temperature-sensitive pharmaceutical products"
-  url: TODO
-- source: "WHO TRS 961 Annex 9 supplements"
-  title: "Technical supplements (temperature mapping, qualification, transport route profiling, ...)"
-  url: TODO
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs961-annex9-modelguidanceforstoragetransport.pdf"
+- source: "WHO TRS 961 Annex 9 Supp 7"
+  title: "Technical supplement 7: Qualification of temperature-controlled storage areas"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs961-annex9-supp7.pdf"
+- source: "WHO TRS 961 Annex 9 Supp 8"
+  title: "Technical supplement 8: Temperature mapping of storage areas"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs961-annex9-supp8.pdf"
+- source: "WHO TRS 961 Annex 9 Supp 11"
+  title: "Technical supplement 11: Qualification of refrigerated road vehicles"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs961-annex9-supp11.pdf"
+- source: "WHO TRS 961 Annex 9 Supp 12"
+  title: "Technical supplement 12: Temperature-controlled transport operations by road and by air"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs961-annex9-supp12.pdf"
+- source: "WHO TRS 961 Annex 9 Supp 13"
+  title: "Technical supplement 13: Qualification of shipping containers"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs961-annex9-supp13.pdf"
+- source: "WHO TRS 961 Annex 9 Supp 14"
+  title: "Technical supplement 14: Transport route profiling qualification"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs961-annex9-supp14.pdf"
+- source: "WHO TRS 961 Annex 9 Supp 15"
+  title: "Technical supplement 15: Temperature and humidity monitoring systems for transport operations"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs961-annex9-supp15.pdf"
+- source: "WHO TRS 1025 Annex 7"
+  title: "Good storage and distribution practices for medical products (2020)"
+  url: "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/distribution/trs1025-annex7-(1).pdf"
+- source: "ICH Q1 2026"
+  title: "ICH Q1 Stability testing of drug substances and drug products (Step 4, 2026)"
+  url: "https://database.ich.org/sites/default/files/ICH_Q1_Step4_FinalGuideline_2026_1711.pdf"
+- source: "EU GDP 2013/C 343/01"
+  title: "Guidelines on Good Distribution Practice of medicinal products for human use"
+  url: "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:52013XC1123(01)"
+  manual: true
 - source: "21 CFR Part 211"
   title: "Current Good Manufacturing Practice for finished pharmaceuticals"
-  url: TODO
+  url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol4/pdf/CFR-2025-title21-vol4-part211.pdf"
+  manual: true
 - source: "21 CFR Part 203"
   title: "Prescription drug marketing"
-  url: TODO
-- source: "ICH Q1A(R2)"
-  title: "Stability testing of new drug substances and products"
-  url: TODO
+  url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol4/pdf/CFR-2025-title21-vol4-part203.pdf"
+  manual: true

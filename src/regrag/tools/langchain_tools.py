@@ -40,5 +40,20 @@ def mean_kinetic_temperature(temps_c: list[float]) -> float:
     return coldchain.mean_kinetic_temperature(temps_c)
 
 
+@tool
+def list_logger_files() -> list[str]:
+    """List the temperature logger files available for analysis."""
+    return coldchain.list_logger_files()
+
+
+@tool
+def analyze_logger_file(name: str, low_c: float, high_c: float, interval_min: float) -> str:
+    """Load a logger file by name (see list_logger_files) and summarize excursions and MKT
+    against the product's range [low_c, high_c] for the file's reading interval."""
+    temps = coldchain.load_logger_file(name)
+    return json.dumps(coldchain.excursion_summary(temps, low_c, high_c, interval_min).as_dict())
+
+
 RESEARCH_TOOLS = [search_regulations, list_sources, get_section,
-                  analyze_temperature_log, mean_kinetic_temperature]
+                  analyze_temperature_log, mean_kinetic_temperature,
+                  list_logger_files, analyze_logger_file]

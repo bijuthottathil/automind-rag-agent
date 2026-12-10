@@ -17,3 +17,4 @@ agent_gates:
   tool_correctness: 0.70
   faithfulness: 0.85
   regulatory_precision: 0.70
+  tool_facts_accuracy: 0.90

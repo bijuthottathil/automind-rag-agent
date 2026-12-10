@@ -1,4 +1,4 @@
-.PHONY: corpus mcp agent-eval redteam install up down ingest api ui test lint eval eval-full
+.PHONY: logs validate-golden corpus mcp agent-eval redteam install up down ingest api ui test lint eval eval-full
 
 install:
 	pip install -e ".[ui,eval,dev]"
@@ -41,3 +41,9 @@ agent-eval:
 
 redteam:
 	python evals/redteam_eval.py
+
+logs:
+	python scripts/make_synthetic_logs.py
+
+validate-golden:
+	python evals/validate_golden.py
