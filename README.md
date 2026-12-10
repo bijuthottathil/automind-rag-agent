@@ -2,7 +2,7 @@
 
 Ask questions about pharmaceutical cold-chain and Good Distribution Practice regulations and get answers cited to the page, or an honest "Not covered by the sources."
 
-> **Live demo:** _TODO_ · **Demo video:** _TODO_ · ![ci](https://github.com/OWNER/regrag/actions/workflows/ci.yml/badge.svg)
+> **Live demo:** _TODO_ · **Demo video:** _TODO_ · ![ci](https://github.com/bijuthottathil/regrag-coldchain-copiliot/actions/workflows/ci.yml/badge.svg)
 
 ## Why this is more than a demo
 

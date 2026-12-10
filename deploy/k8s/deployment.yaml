@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/OWNER/regrag:latest   # set OWNER to your GitHub user
+          image: ghcr.io/bijuthottathil/regrag-coldchain-copiliot:latest
           ports: [{ containerPort: 8000 }]
           envFrom:
             - secretRef: { name: regrag-secrets }
