@@ -1,0 +1,45 @@
+# Experiment ladder: start from a deliberately naive RAG system and add one change per step.
+# Each step inherits everything above it.
+#
+#   make baseline            step 0 only: scorecard against the gates (it fails)
+#   make improve STEP=3      apply steps 1..3, score step 3, show the change since the last run
+#   make ladder              every step in one table (CI)
+#
+# The baseline is naive, not sabotaged: these are the defaults of a first RAG prototype.
+# Steps with needs_llm run only with Anthropic credentials (--with-llm).
+experiments:
+  - name: v0_baseline
+    description: Fixed 600-char chunks, dense vector search only, top 4, no filters, no review summaries
+    why: LangChain-style defaults (k=4, character splitter, one embedding search)
+    settings: {db_schema: naive, chunk_strategy: fixed, use_hybrid: false, rerank_top_n: 4,
+               use_metadata_filters: false, use_review_summaries: false,
+               use_per_model_retrieval: false, use_reranker: false, use_rewrite: false}
+  - name: v1_hybrid_bm25
+    description: Add Postgres full-text (BM25-like) search fused with RRF
+    why: exact tokens (trim names, stock numbers, dollar amounts) that embeddings blur
+    settings: {use_hybrid: true}
+  - name: v2_section_chunks
+    description: Section-aware chunks that carry the document title and section path
+    why: fixed chunks cut tables and lose which car or policy a passage belongs to
+    settings: {db_schema: public, chunk_strategy: section}
+  - name: v3_metadata_filters
+    description: Filter by document type (from intent), model and stock number
+    why: a RAV4 question should not retrieve a CR-V spec sheet
+    settings: {use_metadata_filters: true}
+  - name: v4_review_summaries
+    description: Per-model review summaries built from the reviews table (a data fix)
+    why: questions like "what do owners complain about most" are aggregations no single review answers
+    settings: {use_review_summaries: true}
+  - name: v5_per_model_retrieval
+    description: Comparisons search once per model and interleave results
+    why: one search for "CR-V vs RAV4" returns chunks for whichever model the wording favours
+    settings: {use_per_model_retrieval: true}
+  - name: v6_reranker
+    description: Cross-encoder reranker (bge-reranker-v2-m3) over the fused top 30, keep 8
+    why: fusion finds the right chunks but ranks them loosely; a cross-encoder reads query and chunk together
+    settings: {use_reranker: true, rerank_top_n: 8}
+  - name: v7_query_rewrite
+    description: Claude Haiku rewrites the question into a standalone search query
+    why: follow-ups like "and its towing capacity?" need the earlier turn
+    settings: {use_rewrite: true}
+    needs_llm: true

@@ -1,0 +1,8 @@
+name: rewrite
+version: v1
+model_role: router
+system: |
+  Rewrite the user's question as one standalone search query over a used-car dealership's
+  documents: vehicle specifications, maintenance guides, warranty and pricing policies, inspection
+  and history reports, and customer reviews. Expand abbreviations (AWD, CPO, OTD, APR, ESC), keep
+  model names and stock numbers, and stay under 30 words. Return only the query.

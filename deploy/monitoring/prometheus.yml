@@ -1,7 +1,7 @@
 global:
   scrape_interval: 15s
 scrape_configs:
-  - job_name: regrag-api
+  - job_name: automind-api
     metrics_path: /metrics
     static_configs:
       - targets: ["api:8000"]

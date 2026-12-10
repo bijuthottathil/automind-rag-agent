@@ -1,0 +1,1701 @@
+{
+ "_note": "SYNTHETIC ground truth from scripts/make_synthetic_data.py",
+ "as_of": "2026-12-01",
+ "vehicles": {
+  "AC-1001": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-11-05",
+    "front_pad_mm": 7.1,
+    "rear_pad_mm": 3.8,
+    "tread_32nds": 6,
+    "battery_pct": 76,
+    "work": [
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     8000,
+     13000,
+     18000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1002": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-13",
+    "front_pad_mm": 8.9,
+    "rear_pad_mm": 4.3,
+    "tread_32nds": 5,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "fleet",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     33000,
+     38000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1003": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-11-05",
+    "front_pad_mm": 7.2,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 5,
+    "battery_pct": 92,
+    "work": [
+     "replaced rear brake pads",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     8000,
+     38000,
+     48000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1004": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-09-09",
+    "front_pad_mm": 8.2,
+    "rear_pad_mm": 7.1,
+    "tread_32nds": 6,
+    "battery_pct": 86,
+    "work": [
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "fleet",
+    "accident": null,
+    "service_miles": [
+     28000,
+     38000,
+     48000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1005": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-08-26",
+    "front_pad_mm": 4.3,
+    "rear_pad_mm": 5.7,
+    "tread_32nds": 6,
+    "battery_pct": 75,
+    "work": [
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     3000,
+     28000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1006": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-09-08",
+    "front_pad_mm": 8.5,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 10,
+    "battery_pct": 79,
+    "work": [
+     "replaced rear brake pads",
+     "installed four new tires",
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     38000,
+     53000,
+     68000,
+     73000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1007": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-09-23",
+    "front_pad_mm": 5.8,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 8,
+    "battery_pct": 99,
+    "work": [
+     "replaced rear brake pads",
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "lease",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     18000,
+     23000,
+     33000,
+     48000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1008": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-09-22",
+    "front_pad_mm": 5.0,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 9,
+    "battery_pct": 94,
+    "work": [
+     "replaced rear brake pads",
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "fleet",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     8000,
+     18000,
+     23000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1009": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-10-28",
+    "front_pad_mm": 5.4,
+    "rear_pad_mm": 6.6,
+    "tread_32nds": 9,
+    "battery_pct": 83,
+    "work": [
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "lease",
+    "accident": "insurer declared a total loss after a collision; rebuilt and re-titled",
+    "service_miles": [
+     18000,
+     33000
+    ],
+    "title": "Rebuilt"
+   }
+  },
+  "AC-1010": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-10-17",
+    "front_pad_mm": 7.3,
+    "rear_pad_mm": 9.1,
+    "tread_32nds": 8,
+    "battery_pct": 96,
+    "work": [
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "fleet",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     13000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1011": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-11-02",
+    "front_pad_mm": 9.8,
+    "rear_pad_mm": 8.5,
+    "tread_32nds": 7,
+    "battery_pct": 79,
+    "work": [
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     8000,
+     28000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1012": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-10-01",
+    "front_pad_mm": 8.8,
+    "rear_pad_mm": 6.8,
+    "tread_32nds": 5,
+    "battery_pct": 98,
+    "work": [
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     18000,
+     93000,
+     128000,
+     133000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1013": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-08-28",
+    "front_pad_mm": 4.3,
+    "rear_pad_mm": 8.8,
+    "tread_32nds": 10,
+    "battery_pct": 80,
+    "work": [
+     "installed four new tires",
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     3000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1014": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-10-31",
+    "front_pad_mm": 9.6,
+    "rear_pad_mm": 7.5,
+    "tread_32nds": 10,
+    "battery_pct": 98,
+    "work": [
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     13000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1015": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-11-17",
+    "front_pad_mm": 9.3,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 8,
+    "battery_pct": 100,
+    "work": [
+     "replaced rear brake pads",
+     "replaced the 12-volt battery",
+     "repaired a windshield chip"
+    ],
+    "result": "Conditional: open safety item",
+    "open_item": "frame rail repair from a prior collision needs structural review"
+   },
+   "history": {
+    "owners": 1,
+    "usage": "fleet",
+    "accident": "moderate front-end collision with structural (frame rail) damage, repaired by a body shop",
+    "service_miles": [
+     3000,
+     8000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1016": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-10",
+    "front_pad_mm": 5.2,
+    "rear_pad_mm": 6.4,
+    "tread_32nds": 6,
+    "battery_pct": 78,
+    "work": [
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     3000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1017": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-11-14",
+    "front_pad_mm": 4.3,
+    "rear_pad_mm": 4.7,
+    "tread_32nds": 7,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     3000,
+     33000,
+     53000,
+     78000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1018": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-11-21",
+    "front_pad_mm": 7.2,
+    "rear_pad_mm": 6.4,
+    "tread_32nds": 7,
+    "battery_pct": 79,
+    "work": [
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "fleet",
+    "accident": null,
+    "service_miles": [
+     13000,
+     18000,
+     33000,
+     38000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1019": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-09-26",
+    "front_pad_mm": 8.0,
+    "rear_pad_mm": 6.4,
+    "tread_32nds": 5,
+    "battery_pct": 76,
+    "work": [
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     3000,
+     33000,
+     38000,
+     53000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1020": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-08-19",
+    "front_pad_mm": 8.5,
+    "rear_pad_mm": 4.8,
+    "tread_32nds": 6,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000,
+     18000,
+     38000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1021": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-13",
+    "front_pad_mm": 8.5,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 8,
+    "battery_pct": 100,
+    "work": [
+     "replaced rear brake pads",
+     "replaced the 12-volt battery",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     3000,
+     18000,
+     23000,
+     68000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1022": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-08-14",
+    "front_pad_mm": 5.2,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 8,
+    "battery_pct": 78,
+    "work": [
+     "replaced rear brake pads",
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     3000,
+     13000,
+     33000,
+     53000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1023": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-10-19",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 7.5,
+    "tread_32nds": 10,
+    "battery_pct": 100,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "installed four new tires",
+     "replaced the 12-volt battery",
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "lease",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     13000,
+     28000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1024": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-09-24",
+    "front_pad_mm": 4.2,
+    "rear_pad_mm": 6.5,
+    "tread_32nds": 6,
+    "battery_pct": 93,
+    "work": [
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     28000,
+     33000,
+     38000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1025": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-08-11",
+    "front_pad_mm": 9.8,
+    "rear_pad_mm": 5.7,
+    "tread_32nds": 8,
+    "battery_pct": 82,
+    "work": [
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1026": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-09-21",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 5,
+    "battery_pct": 97,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "replaced rear brake pads",
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000,
+     23000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1027": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-09-11",
+    "front_pad_mm": 5.8,
+    "rear_pad_mm": 4.2,
+    "tread_32nds": 5,
+    "battery_pct": 96,
+    "work": [
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": "insurer declared a total loss after a collision; rebuilt and re-titled",
+    "service_miles": [
+     3000,
+     13000,
+     48000
+    ],
+    "title": "Rebuilt"
+   }
+  },
+  "AC-1028": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-11-12",
+    "front_pad_mm": 8.5,
+    "rear_pad_mm": 7.2,
+    "tread_32nds": 7,
+    "battery_pct": 82,
+    "work": [
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000,
+     18000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1029": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-09-20",
+    "front_pad_mm": 5.1,
+    "rear_pad_mm": 5.5,
+    "tread_32nds": 6,
+    "battery_pct": 86,
+    "work": [
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     8000,
+     38000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1030": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-16",
+    "front_pad_mm": 5.0,
+    "rear_pad_mm": 7.8,
+    "tread_32nds": 8,
+    "battery_pct": 99,
+    "work": [
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     18000,
+     28000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1031": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-11-11",
+    "front_pad_mm": 6.0,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 7,
+    "battery_pct": 83,
+    "work": [
+     "replaced rear brake pads",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     23000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1032": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-10-09",
+    "front_pad_mm": 5.8,
+    "rear_pad_mm": 3.7,
+    "tread_32nds": 7,
+    "battery_pct": 92,
+    "work": [
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1033": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-10-18",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 7,
+    "battery_pct": 85,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "replaced rear brake pads",
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     13000,
+     53000,
+     58000,
+     63000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1034": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-08-27",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 8.7,
+    "tread_32nds": 6,
+    "battery_pct": 79,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000,
+     23000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1035": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-11-05",
+    "front_pad_mm": 6.3,
+    "rear_pad_mm": 6.4,
+    "tread_32nds": 5,
+    "battery_pct": 82,
+    "work": [
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     28000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1036": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-10-26",
+    "front_pad_mm": 5.3,
+    "rear_pad_mm": 3.8,
+    "tread_32nds": 6,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "fleet",
+    "accident": null,
+    "service_miles": [
+     28000,
+     38000,
+     63000,
+     88000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1037": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-08-20",
+    "front_pad_mm": 6.3,
+    "rear_pad_mm": 7.2,
+    "tread_32nds": 7,
+    "battery_pct": 81,
+    "work": [
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     8000,
+     18000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1038": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-09-11",
+    "front_pad_mm": 6.4,
+    "rear_pad_mm": 4.2,
+    "tread_32nds": 10,
+    "battery_pct": 98,
+    "work": [
+     "installed four new tires",
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     8000,
+     18000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1039": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-11-08",
+    "front_pad_mm": 7.6,
+    "rear_pad_mm": 4.6,
+    "tread_32nds": 10,
+    "battery_pct": 77,
+    "work": [
+     "installed four new tires",
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     8000,
+     18000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1040": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-09-09",
+    "front_pad_mm": 4.3,
+    "rear_pad_mm": 6.0,
+    "tread_32nds": 9,
+    "battery_pct": 89,
+    "work": [
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     28000,
+     38000,
+     48000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1041": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-21",
+    "front_pad_mm": 5.4,
+    "rear_pad_mm": 5.0,
+    "tread_32nds": 5,
+    "battery_pct": 92,
+    "work": [
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     23000,
+     33000,
+     43000,
+     48000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1042": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-09-12",
+    "front_pad_mm": 4.0,
+    "rear_pad_mm": 4.8,
+    "tread_32nds": 6,
+    "battery_pct": 82,
+    "work": [
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     28000,
+     33000,
+     38000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1043": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-08-31",
+    "front_pad_mm": 5.1,
+    "rear_pad_mm": 4.4,
+    "tread_32nds": 6,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     13000,
+     18000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1044": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-08-07",
+    "front_pad_mm": 7.7,
+    "rear_pad_mm": 7.3,
+    "tread_32nds": 5,
+    "battery_pct": 81,
+    "work": [
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": "insurer declared a total loss after a collision; rebuilt and re-titled",
+    "service_miles": [
+     28000,
+     33000,
+     48000,
+     73000
+    ],
+    "title": "Rebuilt"
+   }
+  },
+  "AC-1045": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-12",
+    "front_pad_mm": 4.5,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 10,
+    "battery_pct": 90,
+    "work": [
+     "replaced rear brake pads",
+     "installed four new tires",
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "fleet",
+    "accident": null,
+    "service_miles": [
+     3000,
+     13000,
+     38000,
+     48000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1046": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-21",
+    "front_pad_mm": 7.0,
+    "rear_pad_mm": 6.7,
+    "tread_32nds": 6,
+    "battery_pct": 95,
+    "work": [
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     18000,
+     23000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1047": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-10-23",
+    "front_pad_mm": 6.0,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 10,
+    "battery_pct": 81,
+    "work": [
+     "replaced rear brake pads",
+     "installed four new tires",
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     3000,
+     43000,
+     58000,
+     68000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1048": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-11-04",
+    "front_pad_mm": 8.2,
+    "rear_pad_mm": 7.3,
+    "tread_32nds": 7,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     18000,
+     28000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1049": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-24",
+    "front_pad_mm": 7.1,
+    "rear_pad_mm": 5.3,
+    "tread_32nds": 7,
+    "battery_pct": 89,
+    "work": [
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     18000,
+     38000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1050": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-11-01",
+    "front_pad_mm": 4.0,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 5,
+    "battery_pct": 93,
+    "work": [
+     "replaced rear brake pads",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     18000,
+     23000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1051": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-09-19",
+    "front_pad_mm": 9.6,
+    "rear_pad_mm": 5.2,
+    "tread_32nds": 9,
+    "battery_pct": 88,
+    "work": [
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "fleet",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     28000,
+     33000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1052": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-08-06",
+    "front_pad_mm": 4.9,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 9,
+    "battery_pct": 80,
+    "work": [
+     "replaced rear brake pads",
+     "replaced wiper blades"
+    ],
+    "result": "Conditional: open safety item",
+    "open_item": "frame rail repair from a prior collision needs structural review"
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": "moderate front-end collision with structural (frame rail) damage, repaired by a body shop",
+    "service_miles": [
+     8000,
+     48000,
+     63000,
+     68000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1053": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-10-21",
+    "front_pad_mm": 8.8,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 5,
+    "battery_pct": 89,
+    "work": [
+     "replaced rear brake pads",
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "fleet",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     23000,
+     28000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1054": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-10-26",
+    "front_pad_mm": 8.8,
+    "rear_pad_mm": 8.4,
+    "tread_32nds": 7,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     23000,
+     28000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1055": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-11-26",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 7.3,
+    "tread_32nds": 10,
+    "battery_pct": 100,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "installed four new tires",
+     "replaced the 12-volt battery",
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     18000,
+     38000,
+     53000,
+     63000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1056": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-09-24",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 5.9,
+    "tread_32nds": 7,
+    "battery_pct": 95,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 3,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     3000,
+     13000,
+     43000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1057": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-11-24",
+    "front_pad_mm": 8.0,
+    "rear_pad_mm": 3.7,
+    "tread_32nds": 9,
+    "battery_pct": 75,
+    "work": [
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "fleet",
+    "accident": null,
+    "service_miles": [
+     8000,
+     23000,
+     28000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1058": {
+   "inspection": {
+    "inspector": "R. Okafor",
+    "date": "2026-08-16",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 5.2,
+    "tread_32nds": 9,
+    "battery_pct": 100,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "replaced the 12-volt battery",
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1059": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-10-10",
+    "front_pad_mm": 9.8,
+    "rear_pad_mm": 7.0,
+    "tread_32nds": 9,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced the cabin air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     8000,
+     23000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1060": {
+   "inspection": {
+    "inspector": "J. Alvarez",
+    "date": "2026-09-18",
+    "front_pad_mm": 4.0,
+    "rear_pad_mm": 3.6,
+    "tread_32nds": 7,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced wiper blades"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     13000,
+     23000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1061": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-08-12",
+    "front_pad_mm": 7.3,
+    "rear_pad_mm": 10.0,
+    "tread_32nds": 7,
+    "battery_pct": 76,
+    "work": [
+     "replaced rear brake pads",
+     "repaired a windshield chip"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     3000,
+     18000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1062": {
+   "inspection": {
+    "inspector": "M. Chen",
+    "date": "2026-08-06",
+    "front_pad_mm": 7.9,
+    "rear_pad_mm": 6.9,
+    "tread_32nds": 7,
+    "battery_pct": 100,
+    "work": [
+     "replaced the 12-volt battery",
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "lease",
+    "accident": null,
+    "service_miles": [
+     3000,
+     8000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1063": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-11-21",
+    "front_pad_mm": 6.6,
+    "rear_pad_mm": 5.1,
+    "tread_32nds": 8,
+    "battery_pct": 89,
+    "work": [
+     "replaced the engine air filter"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 2,
+    "usage": "personal",
+    "accident": null,
+    "service_miles": [
+     3000,
+     38000
+    ],
+    "title": "Clean"
+   }
+  },
+  "AC-1064": {
+   "inspection": {
+    "inspector": "S. Patel",
+    "date": "2026-08-28",
+    "front_pad_mm": 11.0,
+    "rear_pad_mm": 7.1,
+    "tread_32nds": 8,
+    "battery_pct": 80,
+    "work": [
+     "replaced front brake pads and resurfaced rotors",
+     "performed an alignment"
+    ],
+    "result": "Pass",
+    "open_item": null
+   },
+   "history": {
+    "owners": 1,
+    "usage": "personal",
+    "accident": "minor rear bumper damage, no airbag deployment",
+    "service_miles": [
+     8000,
+     23000
+    ],
+    "title": "Clean"
+   }
+  }
+ }
+}

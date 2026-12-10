@@ -1,0 +1,241 @@
+review_id,model_key,make,model,year,rating,complaint_category,text
+R-0001,toyota_rav4,Toyota,RAV4,2021,3,road_noise,Highway noise is tiring on long drives. Otherwise we like its reliability and resale value.
+R-0002,toyota_rav4,Toyota,RAV4,2019,4,none,No complaints so far. Great reliability and resale value.
+R-0003,toyota_rav4,Toyota,RAV4,2023,3,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its reliability and resale value.
+R-0004,toyota_rav4,Toyota,RAV4,2022,2,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its reliability and resale value.
+R-0005,toyota_rav4,Toyota,RAV4,2019,5,none,No complaints so far. Great reliability and resale value.
+R-0006,toyota_rav4,Toyota,RAV4,2023,2,fuel_economy,Gas mileage is disappointing in city traffic. Otherwise we like its reliability and resale value.
+R-0007,toyota_rav4,Toyota,RAV4,2019,3,ride_quality,The ride is stiff over potholes and broken pavement. Otherwise we like its reliability and resale value.
+R-0008,toyota_rav4,Toyota,RAV4,2021,4,none,No complaints so far. Great reliability and resale value.
+R-0009,toyota_rav4,Toyota,RAV4,2023,3,price_value,The price felt high for the trim level. Otherwise we like its reliability and resale value.
+R-0010,toyota_rav4,Toyota,RAV4,2019,2,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its reliability and resale value.
+R-0011,toyota_rav4,Toyota,RAV4,2021,3,ride_quality,You feel every expansion joint on the freeway. Otherwise we like its reliability and resale value.
+R-0012,toyota_rav4,Toyota,RAV4,2020,3,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its reliability and resale value."
+R-0013,toyota_rav4,Toyota,RAV4,2019,5,none,No complaints so far. Great reliability and resale value.
+R-0014,toyota_rav4,Toyota,RAV4,2019,3,road_noise,Highway noise is tiring on long drives. Otherwise we like its reliability and resale value.
+R-0015,toyota_rav4,Toyota,RAV4,2023,5,none,No complaints so far. Great reliability and resale value.
+R-0016,toyota_rav4,Toyota,RAV4,2023,4,price_value,The price felt high for the trim level. Otherwise we like its reliability and resale value.
+R-0017,toyota_rav4,Toyota,RAV4,2021,3,price_value,The price felt high for the trim level. Otherwise we like its reliability and resale value.
+R-0018,toyota_rav4,Toyota,RAV4,2021,5,none,No complaints so far. Great reliability and resale value.
+R-0019,toyota_rav4,Toyota,RAV4,2020,5,none,No complaints so far. Great reliability and resale value.
+R-0020,toyota_rav4,Toyota,RAV4,2019,4,reliability,Two unplanned repairs in the first year. Otherwise we like its reliability and resale value.
+R-0021,toyota_rav4,Toyota,RAV4,2020,4,ride_quality,The ride is stiff over potholes and broken pavement. Otherwise we like its reliability and resale value.
+R-0022,toyota_rav4,Toyota,RAV4,2019,3,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its reliability and resale value.
+R-0023,toyota_rav4,Toyota,RAV4,2021,3,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its reliability and resale value.
+R-0024,toyota_rav4,Toyota,RAV4,2020,5,none,No complaints so far. Great reliability and resale value.
+R-0025,toyota_rav4,Toyota,RAV4,2019,4,road_noise,Highway noise is tiring on long drives. Otherwise we like its reliability and resale value.
+R-0026,toyota_rav4,Toyota,RAV4,2019,2,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its reliability and resale value.
+R-0027,toyota_rav4,Toyota,RAV4,2021,4,seat_comfort,The driver's seat gets uncomfortable after an hour. Otherwise we like its reliability and resale value.
+R-0028,toyota_rav4,Toyota,RAV4,2022,5,none,No complaints so far. Great reliability and resale value.
+R-0029,toyota_rav4,Toyota,RAV4,2019,4,none,No complaints so far. Great reliability and resale value.
+R-0030,toyota_rav4,Toyota,RAV4,2023,3,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its reliability and resale value.
+R-0031,honda_crv,Honda,CR-V,2023,3,price_value,The price felt high for the trim level. Otherwise we like its cargo space and rear-seat room.
+R-0032,honda_crv,Honda,CR-V,2024,5,none,No complaints so far. Great cargo space and rear-seat room.
+R-0033,honda_crv,Honda,CR-V,2023,3,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its cargo space and rear-seat room.
+R-0034,honda_crv,Honda,CR-V,2024,3,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its cargo space and rear-seat room.
+R-0035,honda_crv,Honda,CR-V,2024,2,transmission_feel,There is a noticeable delay when you press the throttle to pass. Otherwise we like its cargo space and rear-seat room.
+R-0036,honda_crv,Honda,CR-V,2024,5,none,No complaints so far. Great cargo space and rear-seat room.
+R-0037,honda_crv,Honda,CR-V,2024,2,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its cargo space and rear-seat room.
+R-0038,honda_crv,Honda,CR-V,2023,2,transmission_feel,There is a noticeable delay when you press the throttle to pass. Otherwise we like its cargo space and rear-seat room.
+R-0039,honda_crv,Honda,CR-V,2024,4,road_noise,Highway noise is tiring on long drives. Otherwise we like its cargo space and rear-seat room.
+R-0040,honda_crv,Honda,CR-V,2023,4,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its cargo space and rear-seat room.
+R-0041,honda_crv,Honda,CR-V,2023,4,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its cargo space and rear-seat room."
+R-0042,honda_crv,Honda,CR-V,2024,4,none,No complaints so far. Great cargo space and rear-seat room.
+R-0043,honda_crv,Honda,CR-V,2024,4,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its cargo space and rear-seat room.
+R-0044,honda_crv,Honda,CR-V,2023,3,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its cargo space and rear-seat room.
+R-0045,honda_crv,Honda,CR-V,2023,4,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its cargo space and rear-seat room.
+R-0046,honda_crv,Honda,CR-V,2023,4,seat_comfort,The driver's seat gets uncomfortable after an hour. Otherwise we like its cargo space and rear-seat room.
+R-0047,honda_crv,Honda,CR-V,2023,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its cargo space and rear-seat room.
+R-0048,honda_crv,Honda,CR-V,2024,3,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its cargo space and rear-seat room.
+R-0049,honda_crv,Honda,CR-V,2024,4,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its cargo space and rear-seat room.
+R-0050,honda_crv,Honda,CR-V,2024,3,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its cargo space and rear-seat room.
+R-0051,honda_crv,Honda,CR-V,2023,3,transmission_feel,The transmission hesitates when pulling away from a stop. Otherwise we like its cargo space and rear-seat room.
+R-0052,honda_crv,Honda,CR-V,2024,5,none,No complaints so far. Great cargo space and rear-seat room.
+R-0053,honda_crv,Honda,CR-V,2023,4,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its cargo space and rear-seat room.
+R-0054,honda_crv,Honda,CR-V,2023,4,transmission_feel,The transmission hesitates when pulling away from a stop. Otherwise we like its cargo space and rear-seat room.
+R-0055,honda_crv,Honda,CR-V,2023,4,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its cargo space and rear-seat room.
+R-0056,honda_crv,Honda,CR-V,2023,3,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its cargo space and rear-seat room.
+R-0057,honda_crv,Honda,CR-V,2023,3,seat_comfort,The driver's seat gets uncomfortable after an hour. Otherwise we like its cargo space and rear-seat room.
+R-0058,honda_crv,Honda,CR-V,2024,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its cargo space and rear-seat room.
+R-0059,honda_crv,Honda,CR-V,2023,3,price_value,Options are expensive for what you get. Otherwise we like its cargo space and rear-seat room.
+R-0060,honda_crv,Honda,CR-V,2023,4,none,No complaints so far. Great cargo space and rear-seat room.
+R-0061,toyota_camry,Toyota,Camry,2021,2,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its fuel economy and dependability.
+R-0062,toyota_camry,Toyota,Camry,2022,2,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its fuel economy and dependability.
+R-0063,toyota_camry,Toyota,Camry,2020,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its fuel economy and dependability.
+R-0064,toyota_camry,Toyota,Camry,2022,4,none,No complaints so far. Great fuel economy and dependability.
+R-0065,toyota_camry,Toyota,Camry,2021,4,none,No complaints so far. Great fuel economy and dependability.
+R-0066,toyota_camry,Toyota,Camry,2020,4,none,No complaints so far. Great fuel economy and dependability.
+R-0067,toyota_camry,Toyota,Camry,2021,3,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its fuel economy and dependability.
+R-0068,toyota_camry,Toyota,Camry,2019,2,transmission_feel,There is a noticeable delay when you press the throttle to pass. Otherwise we like its fuel economy and dependability.
+R-0069,toyota_camry,Toyota,Camry,2021,3,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its fuel economy and dependability.
+R-0070,toyota_camry,Toyota,Camry,2019,3,transmission_feel,The transmission hesitates when pulling away from a stop. Otherwise we like its fuel economy and dependability.
+R-0071,toyota_camry,Toyota,Camry,2021,3,transmission_feel,There is a noticeable delay when you press the throttle to pass. Otherwise we like its fuel economy and dependability.
+R-0072,toyota_camry,Toyota,Camry,2022,4,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its fuel economy and dependability."
+R-0073,toyota_camry,Toyota,Camry,2020,3,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its fuel economy and dependability."
+R-0074,toyota_camry,Toyota,Camry,2020,4,none,No complaints so far. Great fuel economy and dependability.
+R-0075,toyota_camry,Toyota,Camry,2019,3,ride_quality,You feel every expansion joint on the freeway. Otherwise we like its fuel economy and dependability.
+R-0076,toyota_camry,Toyota,Camry,2019,3,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its fuel economy and dependability.
+R-0077,toyota_camry,Toyota,Camry,2020,3,seat_comfort,The driver's seat gets uncomfortable after an hour. Otherwise we like its fuel economy and dependability.
+R-0078,toyota_camry,Toyota,Camry,2019,2,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its fuel economy and dependability.
+R-0079,toyota_camry,Toyota,Camry,2020,4,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its fuel economy and dependability.
+R-0080,toyota_camry,Toyota,Camry,2020,3,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its fuel economy and dependability.
+R-0081,toyota_camry,Toyota,Camry,2020,2,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its fuel economy and dependability.
+R-0082,toyota_camry,Toyota,Camry,2020,2,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its fuel economy and dependability.
+R-0083,toyota_camry,Toyota,Camry,2020,2,road_noise,Highway noise is tiring on long drives. Otherwise we like its fuel economy and dependability.
+R-0084,toyota_camry,Toyota,Camry,2020,5,none,No complaints so far. Great fuel economy and dependability.
+R-0085,toyota_camry,Toyota,Camry,2020,2,seat_comfort,The driver's seat gets uncomfortable after an hour. Otherwise we like its fuel economy and dependability.
+R-0086,toyota_camry,Toyota,Camry,2022,2,seat_comfort,The driver's seat gets uncomfortable after an hour. Otherwise we like its fuel economy and dependability.
+R-0087,toyota_camry,Toyota,Camry,2021,3,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its fuel economy and dependability."
+R-0088,toyota_camry,Toyota,Camry,2022,2,road_noise,Highway noise is tiring on long drives. Otherwise we like its fuel economy and dependability.
+R-0089,toyota_camry,Toyota,Camry,2022,3,ride_quality,The ride is stiff over potholes and broken pavement. Otherwise we like its fuel economy and dependability.
+R-0090,toyota_camry,Toyota,Camry,2021,3,road_noise,Highway noise is tiring on long drives. Otherwise we like its fuel economy and dependability.
+R-0091,honda_civic,Honda,Civic,2023,4,none,No complaints so far. Great handling and fuel economy.
+R-0092,honda_civic,Honda,Civic,2023,2,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its handling and fuel economy."
+R-0093,honda_civic,Honda,Civic,2023,3,ride_quality,The ride is stiff over potholes and broken pavement. Otherwise we like its handling and fuel economy.
+R-0094,honda_civic,Honda,Civic,2023,4,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its handling and fuel economy."
+R-0095,honda_civic,Honda,Civic,2023,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its handling and fuel economy.
+R-0096,honda_civic,Honda,Civic,2022,3,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its handling and fuel economy.
+R-0097,honda_civic,Honda,Civic,2022,4,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its handling and fuel economy.
+R-0098,honda_civic,Honda,Civic,2023,3,ride_quality,Suspension feels harsh on rough roads. Otherwise we like its handling and fuel economy.
+R-0099,honda_civic,Honda,Civic,2023,3,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its handling and fuel economy."
+R-0100,honda_civic,Honda,Civic,2022,4,none,No complaints so far. Great handling and fuel economy.
+R-0101,honda_civic,Honda,Civic,2022,4,price_value,The price felt high for the trim level. Otherwise we like its handling and fuel economy.
+R-0102,honda_civic,Honda,Civic,2022,5,none,No complaints so far. Great handling and fuel economy.
+R-0103,honda_civic,Honda,Civic,2022,4,none,No complaints so far. Great handling and fuel economy.
+R-0104,honda_civic,Honda,Civic,2023,3,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its handling and fuel economy.
+R-0105,honda_civic,Honda,Civic,2023,3,ride_quality,Suspension feels harsh on rough roads. Otherwise we like its handling and fuel economy.
+R-0106,honda_civic,Honda,Civic,2023,2,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its handling and fuel economy.
+R-0107,honda_civic,Honda,Civic,2022,4,seat_comfort,Lumbar support is weak on long trips. Otherwise we like its handling and fuel economy.
+R-0108,honda_civic,Honda,Civic,2022,4,none,No complaints so far. Great handling and fuel economy.
+R-0109,honda_civic,Honda,Civic,2022,4,none,No complaints so far. Great handling and fuel economy.
+R-0110,honda_civic,Honda,Civic,2023,3,cargo_space,The trunk opening is narrow for bulky items. Otherwise we like its handling and fuel economy.
+R-0111,honda_civic,Honda,Civic,2022,3,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its handling and fuel economy.
+R-0112,honda_civic,Honda,Civic,2022,2,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its handling and fuel economy."
+R-0113,honda_civic,Honda,Civic,2023,5,none,No complaints so far. Great handling and fuel economy.
+R-0114,honda_civic,Honda,Civic,2022,4,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its handling and fuel economy.
+R-0115,honda_civic,Honda,Civic,2022,3,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its handling and fuel economy.
+R-0116,honda_civic,Honda,Civic,2022,2,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its handling and fuel economy."
+R-0117,honda_civic,Honda,Civic,2022,5,none,No complaints so far. Great handling and fuel economy.
+R-0118,honda_civic,Honda,Civic,2022,2,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its handling and fuel economy.
+R-0119,honda_civic,Honda,Civic,2023,2,road_noise,Highway noise is tiring on long drives. Otherwise we like its handling and fuel economy.
+R-0120,honda_civic,Honda,Civic,2022,3,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its handling and fuel economy.
+R-0121,ford_f150,Ford,F-150,2022,2,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its towing capability and cabin space.
+R-0122,ford_f150,Ford,F-150,2021,5,none,No complaints so far. Great towing capability and cabin space.
+R-0123,ford_f150,Ford,F-150,2021,3,fuel_economy,Gas mileage is disappointing in city traffic. Otherwise we like its towing capability and cabin space.
+R-0124,ford_f150,Ford,F-150,2021,3,transmission_feel,The transmission hesitates when pulling away from a stop. Otherwise we like its towing capability and cabin space.
+R-0125,ford_f150,Ford,F-150,2022,4,reliability,Two unplanned repairs in the first year. Otherwise we like its towing capability and cabin space.
+R-0126,ford_f150,Ford,F-150,2023,5,none,No complaints so far. Great towing capability and cabin space.
+R-0127,ford_f150,Ford,F-150,2023,2,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its towing capability and cabin space.
+R-0128,ford_f150,Ford,F-150,2021,4,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its towing capability and cabin space.
+R-0129,ford_f150,Ford,F-150,2023,5,none,No complaints so far. Great towing capability and cabin space.
+R-0130,ford_f150,Ford,F-150,2022,3,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its towing capability and cabin space.
+R-0131,ford_f150,Ford,F-150,2023,2,ride_quality,Suspension feels harsh on rough roads. Otherwise we like its towing capability and cabin space.
+R-0132,ford_f150,Ford,F-150,2023,4,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its towing capability and cabin space.
+R-0133,ford_f150,Ford,F-150,2022,3,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its towing capability and cabin space.
+R-0134,ford_f150,Ford,F-150,2022,2,price_value,The price felt high for the trim level. Otherwise we like its towing capability and cabin space.
+R-0135,ford_f150,Ford,F-150,2021,5,none,No complaints so far. Great towing capability and cabin space.
+R-0136,ford_f150,Ford,F-150,2022,4,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its towing capability and cabin space.
+R-0137,ford_f150,Ford,F-150,2021,3,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its towing capability and cabin space.
+R-0138,ford_f150,Ford,F-150,2022,2,price_value,The price felt high for the trim level. Otherwise we like its towing capability and cabin space.
+R-0139,ford_f150,Ford,F-150,2023,5,none,No complaints so far. Great towing capability and cabin space.
+R-0140,ford_f150,Ford,F-150,2022,3,ride_quality,You feel every expansion joint on the freeway. Otherwise we like its towing capability and cabin space.
+R-0141,ford_f150,Ford,F-150,2023,4,price_value,Options are expensive for what you get. Otherwise we like its towing capability and cabin space.
+R-0142,ford_f150,Ford,F-150,2021,5,none,No complaints so far. Great towing capability and cabin space.
+R-0143,ford_f150,Ford,F-150,2022,2,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its towing capability and cabin space.
+R-0144,ford_f150,Ford,F-150,2021,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its towing capability and cabin space.
+R-0145,ford_f150,Ford,F-150,2023,4,none,No complaints so far. Great towing capability and cabin space.
+R-0146,ford_f150,Ford,F-150,2022,4,price_value,Options are expensive for what you get. Otherwise we like its towing capability and cabin space.
+R-0147,ford_f150,Ford,F-150,2023,4,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its towing capability and cabin space.
+R-0148,ford_f150,Ford,F-150,2023,3,transmission_feel,There is a noticeable delay when you press the throttle to pass. Otherwise we like its towing capability and cabin space.
+R-0149,ford_f150,Ford,F-150,2023,2,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its towing capability and cabin space.
+R-0150,ford_f150,Ford,F-150,2021,4,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its towing capability and cabin space.
+R-0151,subaru_outback,Subaru,Outback,2021,5,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0152,subaru_outback,Subaru,Outback,2021,4,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0153,subaru_outback,Subaru,Outback,2020,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0154,subaru_outback,Subaru,Outback,2021,3,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0155,subaru_outback,Subaru,Outback,2021,2,fuel_economy,Gas mileage is disappointing in city traffic. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0156,subaru_outback,Subaru,Outback,2021,2,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0157,subaru_outback,Subaru,Outback,2021,4,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0158,subaru_outback,Subaru,Outback,2022,4,reliability,Two unplanned repairs in the first year. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0159,subaru_outback,Subaru,Outback,2021,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0160,subaru_outback,Subaru,Outback,2020,3,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0161,subaru_outback,Subaru,Outback,2021,5,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0162,subaru_outback,Subaru,Outback,2021,5,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0163,subaru_outback,Subaru,Outback,2020,2,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0164,subaru_outback,Subaru,Outback,2021,4,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0165,subaru_outback,Subaru,Outback,2020,3,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0166,subaru_outback,Subaru,Outback,2021,5,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0167,subaru_outback,Subaru,Outback,2021,2,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0168,subaru_outback,Subaru,Outback,2020,4,transmission_feel,The transmission hesitates when pulling away from a stop. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0169,subaru_outback,Subaru,Outback,2021,3,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0170,subaru_outback,Subaru,Outback,2022,2,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0171,subaru_outback,Subaru,Outback,2020,4,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0172,subaru_outback,Subaru,Outback,2022,4,infotainment,The infotainment system freezes and needs a restart. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0173,subaru_outback,Subaru,Outback,2020,5,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0174,subaru_outback,Subaru,Outback,2020,4,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its standard all-wheel drive and ground clearance."
+R-0175,subaru_outback,Subaru,Outback,2022,3,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0176,subaru_outback,Subaru,Outback,2022,4,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0177,subaru_outback,Subaru,Outback,2020,5,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0178,subaru_outback,Subaru,Outback,2022,4,none,No complaints so far. Great standard all-wheel drive and ground clearance.
+R-0179,subaru_outback,Subaru,Outback,2020,4,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its standard all-wheel drive and ground clearance.
+R-0180,subaru_outback,Subaru,Outback,2021,2,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its standard all-wheel drive and ground clearance."
+R-0181,mazda_cx5,Mazda,CX-5,2022,3,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its handling and interior quality.
+R-0182,mazda_cx5,Mazda,CX-5,2023,4,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its handling and interior quality.
+R-0183,mazda_cx5,Mazda,CX-5,2023,3,seat_comfort,Lumbar support is weak on long trips. Otherwise we like its handling and interior quality.
+R-0184,mazda_cx5,Mazda,CX-5,2022,4,cargo_space,Not much room behind the second row. Otherwise we like its handling and interior quality.
+R-0185,mazda_cx5,Mazda,CX-5,2022,2,road_noise,"The cabin gets noisy on the highway, mostly tire roar. Otherwise we like its handling and interior quality."
+R-0186,mazda_cx5,Mazda,CX-5,2021,4,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its handling and interior quality.
+R-0187,mazda_cx5,Mazda,CX-5,2022,2,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its handling and interior quality.
+R-0188,mazda_cx5,Mazda,CX-5,2022,3,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its handling and interior quality.
+R-0189,mazda_cx5,Mazda,CX-5,2023,5,none,No complaints so far. Great handling and interior quality.
+R-0190,mazda_cx5,Mazda,CX-5,2021,5,none,No complaints so far. Great handling and interior quality.
+R-0191,mazda_cx5,Mazda,CX-5,2022,4,none,No complaints so far. Great handling and interior quality.
+R-0192,mazda_cx5,Mazda,CX-5,2021,4,cargo_space,Not much room behind the second row. Otherwise we like its handling and interior quality.
+R-0193,mazda_cx5,Mazda,CX-5,2021,2,cargo_space,The trunk opening is narrow for bulky items. Otherwise we like its handling and interior quality.
+R-0194,mazda_cx5,Mazda,CX-5,2021,4,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its handling and interior quality.
+R-0195,mazda_cx5,Mazda,CX-5,2022,2,road_noise,Highway noise is tiring on long drives. Otherwise we like its handling and interior quality.
+R-0196,mazda_cx5,Mazda,CX-5,2022,3,fuel_economy,Gas mileage is disappointing in city traffic. Otherwise we like its handling and interior quality.
+R-0197,mazda_cx5,Mazda,CX-5,2021,3,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its handling and interior quality.
+R-0198,mazda_cx5,Mazda,CX-5,2021,3,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its handling and interior quality.
+R-0199,mazda_cx5,Mazda,CX-5,2022,3,seat_comfort,Lumbar support is weak on long trips. Otherwise we like its handling and interior quality.
+R-0200,mazda_cx5,Mazda,CX-5,2022,2,infotainment,The touchscreen is slow to respond and loses the phone connection. Otherwise we like its handling and interior quality.
+R-0201,mazda_cx5,Mazda,CX-5,2022,2,fuel_economy,Gas mileage is disappointing in city traffic. Otherwise we like its handling and interior quality.
+R-0202,mazda_cx5,Mazda,CX-5,2021,3,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its handling and interior quality.
+R-0203,mazda_cx5,Mazda,CX-5,2021,2,cargo_space,The trunk opening is narrow for bulky items. Otherwise we like its handling and interior quality.
+R-0204,mazda_cx5,Mazda,CX-5,2022,3,road_noise,Highway noise is tiring on long drives. Otherwise we like its handling and interior quality.
+R-0205,mazda_cx5,Mazda,CX-5,2022,4,none,No complaints so far. Great handling and interior quality.
+R-0206,mazda_cx5,Mazda,CX-5,2021,3,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its handling and interior quality.
+R-0207,mazda_cx5,Mazda,CX-5,2021,3,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its handling and interior quality.
+R-0208,mazda_cx5,Mazda,CX-5,2022,4,cargo_space,Cargo space is smaller than rivals; the stroller barely fits. Otherwise we like its handling and interior quality.
+R-0209,mazda_cx5,Mazda,CX-5,2023,2,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its handling and interior quality.
+R-0210,mazda_cx5,Mazda,CX-5,2023,4,price_value,Options are expensive for what you get. Otherwise we like its handling and interior quality.
+R-0211,hyundai_tucson,Hyundai,Tucson,2022,4,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its features for the money and warranty coverage.
+R-0212,hyundai_tucson,Hyundai,Tucson,2022,4,none,No complaints so far. Great features for the money and warranty coverage.
+R-0213,hyundai_tucson,Hyundai,Tucson,2022,3,price_value,The price felt high for the trim level. Otherwise we like its features for the money and warranty coverage.
+R-0214,hyundai_tucson,Hyundai,Tucson,2022,5,none,No complaints so far. Great features for the money and warranty coverage.
+R-0215,hyundai_tucson,Hyundai,Tucson,2023,3,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its features for the money and warranty coverage.
+R-0216,hyundai_tucson,Hyundai,Tucson,2022,3,seat_comfort,The driver's seat gets uncomfortable after an hour. Otherwise we like its features for the money and warranty coverage.
+R-0217,hyundai_tucson,Hyundai,Tucson,2022,3,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its features for the money and warranty coverage.
+R-0218,hyundai_tucson,Hyundai,Tucson,2023,4,none,No complaints so far. Great features for the money and warranty coverage.
+R-0219,hyundai_tucson,Hyundai,Tucson,2023,2,road_noise,Highway noise is tiring on long drives. Otherwise we like its features for the money and warranty coverage.
+R-0220,hyundai_tucson,Hyundai,Tucson,2022,4,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its features for the money and warranty coverage.
+R-0221,hyundai_tucson,Hyundai,Tucson,2023,3,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its features for the money and warranty coverage.
+R-0222,hyundai_tucson,Hyundai,Tucson,2023,3,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its features for the money and warranty coverage.
+R-0223,hyundai_tucson,Hyundai,Tucson,2023,4,road_noise,Road and wind noise is loud above 60 mph. Otherwise we like its features for the money and warranty coverage.
+R-0224,hyundai_tucson,Hyundai,Tucson,2022,3,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its features for the money and warranty coverage.
+R-0225,hyundai_tucson,Hyundai,Tucson,2023,2,price_value,Used prices for this model are steep compared with rivals. Otherwise we like its features for the money and warranty coverage.
+R-0226,hyundai_tucson,Hyundai,Tucson,2022,4,fuel_economy,Gas mileage is disappointing in city traffic. Otherwise we like its features for the money and warranty coverage.
+R-0227,hyundai_tucson,Hyundai,Tucson,2023,3,fuel_economy,Real-world fuel economy is well below the window sticker. Otherwise we like its features for the money and warranty coverage.
+R-0228,hyundai_tucson,Hyundai,Tucson,2022,3,transmission_feel,The transmission hesitates when pulling away from a stop. Otherwise we like its features for the money and warranty coverage.
+R-0229,hyundai_tucson,Hyundai,Tucson,2022,3,fuel_economy,I average a few mpg less than advertised in mixed driving. Otherwise we like its features for the money and warranty coverage.
+R-0230,hyundai_tucson,Hyundai,Tucson,2023,5,none,No complaints so far. Great features for the money and warranty coverage.
+R-0231,hyundai_tucson,Hyundai,Tucson,2022,3,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its features for the money and warranty coverage.
+R-0232,hyundai_tucson,Hyundai,Tucson,2022,5,none,No complaints so far. Great features for the money and warranty coverage.
+R-0233,hyundai_tucson,Hyundai,Tucson,2023,4,infotainment,Wireless CarPlay drops out every few days. Otherwise we like its features for the money and warranty coverage.
+R-0234,hyundai_tucson,Hyundai,Tucson,2022,4,seat_comfort,Seat cushions are firm and lack thigh support. Otherwise we like its features for the money and warranty coverage.
+R-0235,hyundai_tucson,Hyundai,Tucson,2022,4,none,No complaints so far. Great features for the money and warranty coverage.
+R-0236,hyundai_tucson,Hyundai,Tucson,2022,3,seat_comfort,Lumbar support is weak on long trips. Otherwise we like its features for the money and warranty coverage.
+R-0237,hyundai_tucson,Hyundai,Tucson,2023,5,none,No complaints so far. Great features for the money and warranty coverage.
+R-0238,hyundai_tucson,Hyundai,Tucson,2023,4,fuel_economy,Gas mileage is disappointing in city traffic. Otherwise we like its features for the money and warranty coverage.
+R-0239,hyundai_tucson,Hyundai,Tucson,2023,2,transmission_feel,Shifts feel jerky at low speed in traffic. Otherwise we like its features for the money and warranty coverage.
+R-0240,hyundai_tucson,Hyundai,Tucson,2023,4,transmission_feel,There is a noticeable delay when you press the throttle to pass. Otherwise we like its features for the money and warranty coverage.

@@ -1,6 +1,8 @@
 name: planner
 version: v1
-model_role: rewrite
+model_role: router
 system: |
-  Break the question into 2 to 4 independent research tasks. Each task names what to
-  find and which regulation(s) to check, or which calculation to run. Do not answer.
+  Break the question into 2 to 4 independent research tasks for the dealership's tools. Each task
+  names what to find and where: documents (specs, maintenance guides, warranty or pricing policy,
+  inspection or history reports, reviews), the inventory database, review statistics, or a
+  calculation (loan payment, out-the-door price, aged-inventory markdown). Do not answer.

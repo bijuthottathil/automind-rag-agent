@@ -6,4 +6,8 @@ data/raw/*
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+mlruns/
+evals/reports/mlflow.db
+evals/reports/*-e2e.json
 deploy/k8s/secret.yaml
+evals/reports/progress.json

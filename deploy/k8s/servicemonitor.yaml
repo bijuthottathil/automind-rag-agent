@@ -1,0 +1,7 @@
+# For kube-prometheus-stack. Alert rules: deploy/monitoring/alerts.yml (wrap in a PrometheusRule).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: automind-api, namespace: automind }
+spec:
+  selector: { matchLabels: { app: automind-api } }
+  endpoints: [{ port: http, path: /metrics, interval: 15s }]

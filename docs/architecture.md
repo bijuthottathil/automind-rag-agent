@@ -1,36 +1,88 @@
 # Architecture
 
-## Ingestion (runs when a document changes)
-1. `scripts/download_corpus.py` fetches PDFs listed in `data/sources.yaml`.
-2. `ingest/parse.py` uses Docling to emit headings, text and tables with page numbers.
-3. `ingest/chunk.py` splits on headings (max ~1,800 chars), keeps tables whole, and records the section path and page range.
-4. `ingest/pipeline.py` skips files whose SHA-256 is unchanged, and within a changed file embeds only chunks whose hash is new.
+```mermaid
+flowchart LR
+  subgraph Sources
+    PDF[PDF manuals<br/>data/raw]:::s
+    MD[Specs, guides, warranty<br/>& pricing policy, inspections,<br/>vehicle history]:::s
+    CSV[inventory CSV<br/>reviews CSV]:::s
+  end
+  subgraph "Document pipeline"
+    P[parse: Docling / markdown] --> C[section-aware chunks<br/>title + § path + locator] --> E[bge-small embeddings]
+  end
+  subgraph "Structured pipeline"
+    L[load + validate] --> RS[review summaries<br/>per model]
+  end
+  PDF --> P
+  MD --> P
+  CSV --> L
+  RS --> P
+  E --> PG[(PostgreSQL 16<br/>pgvector HNSW + tsvector<br/>vehicles, reviews)]
+  L --> PG
+  subgraph "LangGraph supervisor"
+    R{router<br/>Haiku} -->|vehicle_research<br/>warranty, reviews,<br/>comparison| RAG[hybrid RAG<br/>RRF + reranker]
+    R -->|inventory| SQL[structured filter →<br/>parameterized SQL]
+    R -->|complex| AG[planner → researchers →<br/>analyst ⇄ verifier]
+    R -->|out_of_scope| OOS[decline]
+    RAG --> ANS[grounded answer<br/>with citations<br/>Sonnet]
+    SQL --> ANS
+    AG --> ANS
+  end
+  PG --> RAG
+  PG --> SQL
+  ANS --> API[FastAPI SSE] --> UI[Streamlit]
+  API -.spans.-> OPS[AgentOps tracer → Prometheus,<br/>Postgres, Langfuse, MLflow]
+  classDef s fill:#eef
+```
 
-## Query path (per request)
-1. Optional query rewrite with Claude Haiku 5.5 (expands abbreviations such as GDP, MKT, CRT).
-2. Keyword search (`websearch_to_tsquery`, `ts_rank_cd`, section path weighted higher) and vector search (HNSW, cosine), top 30 each.
-3. Reciprocal rank fusion (k = 60).
-4. Cross-encoder rerank to the top 8; scores pass through a sigmoid to 0..1.
-5. Evidence gate: abstain unless the top score and the count of strong chunks clear the thresholds in `config.py`.
-6. Claude Sonnet 5.5 answers from numbered `<source>` blocks and cites `[n]`; citations map back to doc, section and pages.
+## Request flow
 
-## Quality loop
-- PR: lint, unit tests, eval gate on 30 golden questions (`evals/thresholds.yaml`).
-- Nightly: full golden set plus Ragas faithfulness, context recall and answer relevancy.
-- Thumbs-down feedback is stored in `feedback`; reviewed items move into `evals/golden.jsonl`.
+1. **load_context**: thread history from the LangGraph checkpointer, rolling summary, and long-term facts from
+   `user_memory` (pgvector).
+2. **router** (Claude Haiku 5.5, structured output): one of `vehicle_research`, `warranty_policy`,
+   `inventory`, `comparison`, `reviews`, `out_of_scope`, plus a `complex` flag for multi-step questions.
+3. Paths:
+   - **RAG**: filters from the intent (document type), model aliases ("CR-V" → `honda_crv`) and stock
+     numbers (`AC-1027`). Postgres full-text and pgvector run side by side, are fused with reciprocal rank fusion,
+     then reranked by a cross-encoder. Comparisons search once per model and interleave, so each car gets
+     evidence. If the best reranked score is below 0.35 the answer abstains instead of guessing.
+   - **SQL**: the model fills an `InventoryFilter` (pydantic, enum fields). Code turns it into a parameterized,
+     whitelisted query run as the `automind_reader` role in a read-only transaction. The model never writes SQL.
+   - **Agentic**: a planner writes 1–4 sub-questions; ReAct researchers run in parallel (LangGraph `Send`) with
+     11 tools (document search, inventory, review stats, financing calculators); an analyst drafts, a verifier
+     checks every claim against the collected evidence and can send it back twice.
+   - **Out of scope**: a short decline that says what AutoMind can answer.
+4. **Answer** (Claude Sonnet 5.5, streamed): numbered sources in, `[Title § section]` / `[Inventory: AC-1027]`
+   tags out. Tags that don't match a retrieved source are dropped before the answer is returned. The answer call
+   has the server-side refusal fallback enabled.
+5. **save_memory**: rolling summary and durable user facts.
 
-## Agent path (`POST /agent`)
-1. `load_context`: recall long-term user facts (pgvector), fold old turns into a summary.
-2. `router` (Claude Haiku 5.5, structured output): `rag` | `agentic` | `out_of_scope`. Inputs that look like injection are refused before any LLM call.
-3. `rag`: the fast path above. Cheapest and lowest latency; most questions should land here.
-4. `planner`: 2 to 4 independent tasks, then `Send` fans out one ReAct `researcher` per task in parallel.
-5. `researcher`: a LangGraph ReAct loop over tools (search, get_section, list_sources, analyze_temperature_log, mean_kinetic_temperature), capped at 12 steps. It re-queries when evidence is weak.
-6. `analyst`: drafts from findings only, keeping `[source, p. N]` tags.
-7. `verifier`: deterministic tag check against the evidence, then an LLM judge. Up to 2 revisions; otherwise the answer ships with a warning.
-8. `save_memory`: extracts durable user facts.
+## Code map
 
-Short-term memory is the LangGraph checkpointer keyed by `thread_id` (InMemorySaver locally, Postgres saver in production).
+| Path | What |
+|---|---|
+| `src/automind/ingest/` | parse, chunk (section-aware and fixed-size), incremental pipeline, CSV loader, review summaries |
+| `src/automind/retrieval/` | embeddings, keyword + vector search, RRF, reranker, query rewrite, `retrieve()` |
+| `src/automind/sql/inventory.py` | `InventoryFilter` → safe SQL, stats, stock lookups |
+| `src/automind/tools/` | calculators (aged price, APR, payment, out-the-door) and LangChain tools |
+| `src/automind/agents/` | LangGraph state, graph, researcher, memory |
+| `src/automind/generation/` | prompts, streaming answer with citations, injection guards |
+| `src/automind/agentops/` | tracer, Prometheus metrics, run store, exporters |
+| `src/automind/api/main.py` | FastAPI: `/ask`, `/agent`, `/query`, `/feedback`, `/ops/*`, `/metrics` |
+| `src/automind/mcp_server.py` | the same tools exposed over MCP |
+| `prompts/*.v1.yaml` | versioned prompts, loaded by `prompt_registry` |
+| `evals/` | golden sets, metrics, retrieval ladder, end-to-end eval, DeepEval agent eval, red team |
 
-## Monitoring
-- Langfuse: one trace per request; LangGraph nodes, LLM calls and tool calls as spans with cost.
-- Prometheus: requests by route, latency histogram, abstains, tool calls, verifier rejections, feedback. Alerts in `deploy/monitoring/alerts.yml`.
+## AgentOps
+
+Every request is a **run**; every graph node, tool call, LLM call, retrieval step and SQL query is a **span**
+(context variables, so it works across LangGraph's threads). Spans carry latency, tokens, cost and the error
+with its type. A run is exported to:
+
+- Prometheus (`/metrics`): request latency by route, retrieval latency, step latency and errors, tokens and
+  cost by model, intents, abstains, verifier rejections, tool calls, feedback, in-flight requests.
+- Postgres `agent_runs` / `agent_spans`: `/ops/runs`, `/ops/runs/{id}` (span tree), `/ops/summary`
+  (p50/p95/p99, error rate, cost by route, slowest steps, top errors), `/ops/slo`.
+- Optional: Langfuse traces, the AgentOps SDK, MLflow LangChain autologging, one JSON log line per run.
+
+Grafana dashboard: `deploy/monitoring/grafana/dashboards/automind.json`. Alerts: `deploy/monitoring/alerts.yml`.

@@ -1,12 +1,14 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
+-- ---------- Unstructured: documents for RAG ----------
 CREATE TABLE IF NOT EXISTS documents (
     id            BIGSERIAL PRIMARY KEY,
-    source        TEXT NOT NULL,              -- e.g. "EU GDP 2013/C 343/01"
+    source        TEXT NOT NULL UNIQUE,       -- stable id, e.g. "warranty_policy", "specs_toyota_rav4"
     title         TEXT NOT NULL,
-    version       TEXT,
-    url           TEXT,
-    path          TEXT NOT NULL UNIQUE,
+    doc_type      TEXT NOT NULL,              -- manual | spec | warranty | pricing_policy | review | inspection | vehicle_history
+    model_key     TEXT,                       -- e.g. "toyota_rav4" (NULL for dealership-wide policies)
+    stock_id      TEXT,                       -- e.g. "AC-1042" for inspection / history reports
+    path          TEXT NOT NULL,
     content_hash  TEXT NOT NULL,              -- skip re-ingest when unchanged
     ingested_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -15,10 +17,9 @@ CREATE TABLE IF NOT EXISTS chunks (
     id            BIGSERIAL PRIMARY KEY,
     document_id   BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
     chunk_hash    TEXT NOT NULL,              -- re-embed only changed chunks
-    section_path  TEXT NOT NULL,              -- "Chapter 9 > 9.2 Temperature control"
-    kind          TEXT NOT NULL DEFAULT 'text', -- text | table
-    page_start    INT NOT NULL,
-    page_end      INT NOT NULL,
+    section_path  TEXT NOT NULL,              -- "AutoCorp Used Vehicle Warranty Policy > 3. Powertrain coverage"
+    locator       TEXT NOT NULL,              -- "§ 3. Powertrain coverage" or "p. 41" for PDFs
+    kind          TEXT NOT NULL DEFAULT 'text',
     text          TEXT NOT NULL,
     embedding     vector(384),
     tsv           tsvector GENERATED ALWAYS AS (
@@ -27,14 +28,63 @@ CREATE TABLE IF NOT EXISTS chunks (
                   ) STORED,
     UNIQUE (document_id, chunk_hash)
 );
-
 CREATE INDEX IF NOT EXISTS chunks_tsv_idx ON chunks USING GIN (tsv);
 CREATE INDEX IF NOT EXISTS chunks_embedding_idx ON chunks USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX IF NOT EXISTS chunks_doc_idx ON chunks (document_id);
+CREATE INDEX IF NOT EXISTS documents_type_idx ON documents (doc_type, model_key);
 
+-- ---------- Structured: inventory and reviews for SQL ----------
+CREATE TABLE IF NOT EXISTS vehicles (
+    stock_id           TEXT PRIMARY KEY,
+    vin                TEXT NOT NULL UNIQUE,
+    year               INT NOT NULL,
+    make               TEXT NOT NULL,
+    model              TEXT NOT NULL,
+    trim               TEXT NOT NULL,
+    model_key          TEXT NOT NULL,
+    body_type          TEXT NOT NULL,        -- SUV | Sedan | Truck | Wagon
+    drivetrain         TEXT NOT NULL,        -- FWD | AWD | 4WD | RWD
+    fuel_type          TEXT NOT NULL,        -- Gasoline | Hybrid
+    engine             TEXT NOT NULL,
+    transmission       TEXT NOT NULL,
+    mpg_city           INT NOT NULL,
+    mpg_hwy            INT NOT NULL,
+    mileage            INT NOT NULL,
+    exterior_color     TEXT NOT NULL,
+    list_price         NUMERIC(10, 2) NOT NULL,
+    days_in_stock      INT NOT NULL,
+    status             TEXT NOT NULL,        -- available | reserved | sold
+    location           TEXT NOT NULL,
+    title_status       TEXT NOT NULL,        -- Clean | Rebuilt
+    structural_damage  BOOLEAN NOT NULL,
+    warranty_tier      TEXT NOT NULL         -- Certified | Standard | As-Is
+);
+CREATE INDEX IF NOT EXISTS vehicles_search_idx ON vehicles (status, body_type, drivetrain, list_price);
+
+CREATE TABLE IF NOT EXISTS reviews (
+    review_id           TEXT PRIMARY KEY,
+    model_key           TEXT NOT NULL,
+    make                TEXT NOT NULL,
+    model               TEXT NOT NULL,
+    year                INT NOT NULL,
+    rating              INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    complaint_category  TEXT NOT NULL,       -- "none" when the review has no complaint
+    text                TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS reviews_model_idx ON reviews (model_key);
+
+-- Read-only role used by the SQL agent tools (defense in depth on top of parameterized queries).
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'automind_reader') THEN
+    CREATE ROLE automind_reader NOLOGIN;
+  END IF;
+END $$;
+GRANT SELECT ON vehicles, reviews TO automind_reader;
+
+-- ---------- Feedback and memory ----------
 CREATE TABLE IF NOT EXISTS feedback (
     id          BIGSERIAL PRIMARY KEY,
-    trace_id    TEXT,
+    run_id      TEXT,
     question    TEXT NOT NULL,
     answer      TEXT NOT NULL,
     rating      SMALLINT NOT NULL CHECK (rating IN (-1, 1)),
@@ -43,7 +93,6 @@ CREATE TABLE IF NOT EXISTS feedback (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Long-term agent memory: durable facts about a user, recalled by similarity.
 CREATE TABLE IF NOT EXISTS user_memory (
     id          BIGSERIAL PRIMARY KEY,
     user_id     TEXT NOT NULL,
@@ -53,3 +102,46 @@ CREATE TABLE IF NOT EXISTS user_memory (
     UNIQUE (user_id, fact)
 );
 CREATE INDEX IF NOT EXISTS user_memory_user_idx ON user_memory (user_id);
+
+-- ---------- AgentOps: execution traces ----------
+CREATE TABLE IF NOT EXISTS agent_runs (
+    run_id              TEXT PRIMARY KEY,
+    endpoint            TEXT NOT NULL,           -- ask | agent | eval
+    user_id             TEXT,
+    thread_id           TEXT,
+    question            TEXT NOT NULL,
+    intent              TEXT,
+    route               TEXT,
+    status              TEXT NOT NULL,           -- ok | error | abstained | refused
+    error               TEXT,
+    answer              TEXT,
+    latency_ms          DOUBLE PRECISION NOT NULL,
+    retrieval_ms        DOUBLE PRECISION NOT NULL DEFAULT 0,
+    llm_calls           INT NOT NULL DEFAULT 0,
+    tool_calls          INT NOT NULL DEFAULT 0,
+    input_tokens        INT NOT NULL DEFAULT 0,
+    output_tokens       INT NOT NULL DEFAULT 0,
+    cost_usd            NUMERIC(12, 6) NOT NULL DEFAULT 0,
+    prompt_version      TEXT,
+    started_at          TIMESTAMPTZ NOT NULL,
+    ended_at            TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS agent_runs_time_idx ON agent_runs (started_at DESC);
+CREATE INDEX IF NOT EXISTS agent_runs_status_idx ON agent_runs (status, started_at DESC);
+
+CREATE TABLE IF NOT EXISTS agent_spans (
+    span_id        TEXT PRIMARY KEY,
+    run_id         TEXT NOT NULL REFERENCES agent_runs(run_id) ON DELETE CASCADE,
+    parent_id      TEXT,
+    name           TEXT NOT NULL,                -- node / tool / llm name
+    kind           TEXT NOT NULL,                -- node | tool | llm | retrieval | sql
+    status         TEXT NOT NULL,                -- ok | error
+    error          TEXT,
+    latency_ms     DOUBLE PRECISION NOT NULL,
+    input_tokens   INT NOT NULL DEFAULT 0,
+    output_tokens  INT NOT NULL DEFAULT 0,
+    cost_usd       NUMERIC(12, 6) NOT NULL DEFAULT 0,
+    attributes     JSONB NOT NULL DEFAULT '{}'::jsonb,
+    started_at     TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS agent_spans_run_idx ON agent_spans (run_id);

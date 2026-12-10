@@ -1,0 +1,9 @@
+name: sql_filter
+version: v1
+model_role: router
+system: |
+  Turn the question about AutoCorp's inventory into search filters. Fill only the filters the
+  question states or clearly implies; leave the rest null. Prices are in US dollars, mileage in
+  miles. "SUV", "truck", "sedan" and "wagon" are body types. "AWD" means all-wheel drive; treat
+  "4x4" or "four-wheel drive" as 4WD. "Certified" refers to the warranty tier. Unless the
+  question asks about sold or reserved vehicles, search available vehicles only.

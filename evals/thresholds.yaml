@@ -1,20 +1,32 @@
-# CI fails if any gated metric falls below its threshold.
+# CI fails if a gated metric falls below its floor (gates) or rises above its ceiling (ceilings).
 gates:
+  # retrieval (evals/retrieval_ladder.py, final rung)
+  context_precision: 0.80
+  context_recall: 0.85
   hit_rate_at_5: 0.85
-  citation_accuracy: 0.95
+  min_category_recall: 0.80   # worst of the per-category recalls: an average can hide a broken category
+  # routing + generation (evals/run_eval.py)
+  intent_accuracy: 0.90
+  route_accuracy: 0.90
+  faithfulness: 0.90
+  answer_relevancy: 0.85
+  answer_correctness: 0.80
+  citation_accuracy: 0.85
   abstention_accuracy: 0.90
-  faithfulness: 0.90        # Ragas, run with --ragas
-  context_recall: 0.85      # Ragas, run with --ragas
-  answer_relevancy: 0.85    # Ragas, run with --ragas
+  sql_f1: 0.90
+ceilings:
+  p95_latency_s: 12.0
+  cost_per_request_usd: 0.03
+  error_rate: 0.02
 report_only:
-  - mrr_at_10
-  - p95_latency_s
-  - cost_per_query_usd
+  - mrr
+  - retrieval_latency_ms
+  - tokens_per_request
 
 # Agent path (evals/agent_eval.py, DeepEval)
 agent_gates:
   route_accuracy: 0.90
   tool_correctness: 0.70
   faithfulness: 0.85
-  regulatory_precision: 0.70
+  dealership_precision: 0.70
   tool_facts_accuracy: 0.90

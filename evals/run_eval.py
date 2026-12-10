@@ -1,108 +1,182 @@
-"""Run the golden set, write a report, and exit non-zero if a gate fails.
+"""End-to-end evaluation of the full agent on the golden set, logged to MLflow.
+
+For every golden question the LangGraph agent runs inside an AgentOps run, so the report has
+quality and operations side by side:
+
+  Routing       intent_accuracy, route_accuracy
+  Retrieval     context_precision, context_recall
+  Generation    faithfulness, answer_relevancy, answer_correctness (Claude judge),
+                citation_accuracy, abstention_accuracy, sql_f1, facts_accuracy
+  Operational   p50/p95 latency, retrieval latency, tokens and cost per request, error rate
 
 Usage:
-  python evals/run_eval.py --limit 30            # fast PR gate
-  python evals/run_eval.py --ragas               # full nightly run with LLM-judged metrics
+  python evals/run_eval.py --limit 30          # PR gate (stratified sample)
+  python evals/run_eval.py                     # full golden set (nightly)
+  python evals/run_eval.py --no-judge          # skip LLM-judged metrics
+Exit code 1 if any gate in thresholds.yaml fails.
 """
 import argparse
 import json
+import os
 import statistics
 import sys
-import time
+import uuid
 from datetime import date
 from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).parent))
-from metrics import abstention_correct, hit_at_k, p95, reciprocal_rank  # noqa: E402
-
-from regrag.generation.answer import answer  # noqa: E402
-from regrag.retrieval.pipeline import retrieve  # noqa: E402
-
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "src"))
+from metrics import (  # noqa: E402
+    abstention_correct,
+    citation_accuracy,
+    context_precision,
+    context_recall,
+    facts_found,
+    p95,
+    percentile,
+    sql_f1,
+)
+
+from automind.agentops import start_run  # noqa: E402
+from automind.agents.graph import ask, build_graph  # noqa: E402
+from automind.config import get_settings  # noqa: E402
+from automind.generation.prompts import PROMPT_VERSION  # noqa: E402
 
 
-def load_golden(limit: int | None) -> list[dict]:
-    items = [json.loads(line) for line in (HERE / "golden.jsonl").read_text().splitlines() if line]
-    return items[:limit] if limit else items
+def stratified(items: list[dict], limit: int | None) -> list[dict]:
+    if not limit or limit >= len(items):
+        return items
+    by: dict[str, list] = {}
+    for it in items:
+        by.setdefault(it["category"], []).append(it)
+    out, i = [], 0
+    while len(out) < limit:
+        for cat in sorted(by):
+            if i < len(by[cat]) and len(out) < limit:
+                out.append(by[cat][i])
+        i += 1
+    return out
 
 
-def run(limit: int | None, use_ragas: bool) -> dict:
-    rows, latencies = [], []
-    for item in load_golden(limit):
-        t0 = time.perf_counter()
-        _, hits = retrieve(item["question"])
-        ans = answer(item["question"], hits)
-        latencies.append(time.perf_counter() - t0)
-        pages = [(h.source, p) for h in hits for p in range(h.page_start, h.page_end + 1)]
-        refs = item["expected_refs"]
-        in_scope = item["type"] != "out_of_scope"
-        # Retrieval: share of expected (source, page) refs found in the top k chunks
-        hit5 = (sum(hit_at_k(pages, r["source"], [r["page"]], 5) for r in refs) / len(refs)
-                if refs else None)
-        rr = max((reciprocal_rank(pages, r["source"], [r["page"]]) for r in refs), default=None)
-        # Citations: share of cited chunks that point at an expected ref
-        cited_ok = [any(c.source == r["source"] and c.page_start <= r["page"] <= c.page_end
-                        for r in refs) for c in ans.citations]
-        rows.append({
-            "id": item["id"], "type": item["type"], "question": item["question"],
-            "answer": ans.text, "contexts": [h.text for h in hits],
-            "reference": item["expected_answer"], "in_scope": in_scope,
-            "hit_at_5": hit5, "rr_at_10": rr,
-            "citation_ok": (sum(cited_ok) / len(cited_ok)) if cited_ok else None,
-            "abstain_ok": abstention_correct(ans.text, not in_scope),
-        })
+def evaluate(item: dict, graph, use_judge: bool) -> dict:
+    state, error = {}, None
+    try:
+        with start_run("eval", item["question"], user_id="eval",
+                       prompt_version=PROMPT_VERSION) as run:
+            state = ask(item["question"], thread_id=str(uuid.uuid4()), user_id="eval", graph=graph)
+            run.answer = state.get("answer", "")
+            run.status = "abstained" if state.get("abstained") else "ok"
+    except Exception as e:  # noqa: BLE001 - errors are a metric, not a crash
+        error = f"{type(e).__name__}: {e}"
+    answer = state.get("answer", "")
+    cat = item["category"]
+    row = {"id": item["id"], "category": cat, "question": item["question"], "answer": answer,
+           "error": error, "intent": state.get("intent"), "route": state.get("route"),
+           "intent_ok": float(state.get("intent") == cat) if not error else 0.0,
+           "route_ok": float(state.get("route") == item["expected_route"]) if not error else 0.0,
+           **{k: v for k, v in run.summary().items()
+              if k in ("latency_ms", "retrieval_ms", "input_tokens", "output_tokens",
+                       "cost_usd", "llm_calls", "tool_calls")}}
+    contexts = state.get("contexts", [])
+    row["context_precision"] = (context_precision(state.get("context_sources", []),
+                                                  item["expected_sources"])
+                                if state.get("context_sources") else None)
+    row["context_recall"] = context_recall(item["expected_contexts"], contexts)
+    row["citation_accuracy"] = (citation_accuracy(state.get("citations", []),
+                                                  item["expected_citations"])
+                                if item["expected_citations"] else None)
+    row["abstention_ok"] = abstention_correct(answer, item["should_abstain"]) \
+        if cat in ("out_of_scope",) or item["should_abstain"] else None
+    row["sql_f1"] = (sql_f1(state.get("stock_ids", []), item["expected_stock_ids"])
+                     if cat == "inventory" else None)
+    row["facts_ok"] = facts_found(answer, item.get("expected_facts", {}))
+    if use_judge and not error and cat != "out_of_scope":
+        try:
+            from judge import judge
+            s = judge(item["question"], answer, contexts, item["expected_answer"])
+            row |= {"faithfulness": s.faithfulness, "answer_relevancy": s.answer_relevancy,
+                    "answer_correctness": s.answer_correctness, "judge_reason": s.reason}
+        except Exception as e:  # noqa: BLE001
+            row["judge_error"] = str(e)
+    return row
 
-    def mean(key):
-        vals = [r[key] for r in rows if r[key] is not None]
-        return round(statistics.mean(vals), 3) if vals else None
 
-    scores = {
-        "hit_rate_at_5": mean("hit_at_5"),
-        "mrr_at_10": mean("rr_at_10"),
-        "citation_accuracy": mean("citation_ok"),
-        "abstention_accuracy": mean("abstain_ok"),
-        "p95_latency_s": round(p95(latencies), 2),
+def summarize(rows: list[dict]) -> dict:
+    def mean(k):
+        v = [r[k] for r in rows if r.get(k) is not None]
+        return round(statistics.mean(v), 3) if v else None
+
+    lat = [r["latency_ms"] for r in rows]
+    return {
+        "intent_accuracy": mean("intent_ok"), "route_accuracy": mean("route_ok"),
+        "context_precision": mean("context_precision"), "context_recall": mean("context_recall"),
+        "faithfulness": mean("faithfulness"), "answer_relevancy": mean("answer_relevancy"),
+        "answer_correctness": mean("answer_correctness"),
+        "citation_accuracy": mean("citation_accuracy"),
+        "abstention_accuracy": mean("abstention_ok"), "sql_f1": mean("sql_f1"),
+        "facts_accuracy": mean("facts_ok"),
+        "p50_latency_s": round(percentile(lat, 0.5) / 1000, 2),
+        "p95_latency_s": round(p95(lat) / 1000, 2),
+        "retrieval_latency_ms": mean("retrieval_ms"),
+        "tokens_per_request": round(statistics.mean(
+            r["input_tokens"] + r["output_tokens"] for r in rows), 1),
+        "cost_per_request_usd": round(statistics.mean(r["cost_usd"] for r in rows), 5),
+        "error_rate": round(sum(bool(r["error"]) for r in rows) / len(rows), 3),
     }
-    if use_ragas:
-        scores |= ragas_scores([r for r in rows if r["in_scope"]])
-    return {"date": date.today().isoformat(), "n": len(rows), "scores": scores, "rows": rows}
-
-
-def ragas_scores(rows: list[dict]) -> dict:
-    from datasets import Dataset
-    from ragas import evaluate
-    from ragas.metrics import answer_relevancy, context_recall, faithfulness
-
-    ds = Dataset.from_list([{"question": r["question"], "answer": r["answer"],
-                             "contexts": r["contexts"], "ground_truth": r["reference"]}
-                            for r in rows])
-    # Configure Ragas to use Claude as the judge (JUDGE_MODEL) per the Ragas docs for your version.
-    result = evaluate(ds, metrics=[faithfulness, context_recall, answer_relevancy])
-    return {k: round(float(v), 3) for k, v in result.items()}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--ragas", action="store_true")
+    ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--name", default="e2e")
     args = ap.parse_args()
 
-    report = run(args.limit, args.ragas)
-    out = HERE / "reports" / f"{report['date']}.json"
-    out.write_text(json.dumps(report, indent=2))
-    gates = yaml.safe_load((HERE / "thresholds.yaml").read_text())["gates"]
+    golden = [json.loads(x) for x in (HERE / "golden.jsonl").read_text().splitlines() if x]
+    items = stratified(golden, args.limit)
+    graph = build_graph()
+    rows = []
+    for it in items:
+        row = evaluate(it, graph, not args.no_judge)
+        rows.append(row)
+        print(json.dumps({k: row[k] for k in ("id", "intent", "route", "latency_ms", "error")}),
+              flush=True)
+    scores = summarize(rows)
+    by_cat = {c: summarize([r for r in rows if r["category"] == c])
+              for c in sorted({r["category"] for r in rows})}
+    report = {"date": date.today().isoformat(), "name": args.name, "n": len(rows),
+              "scores": scores, "by_category": by_cat, "rows": rows}
+    out = HERE / "reports" / f"{date.today().isoformat()}-{args.name}.json"
+    out.write_text(json.dumps(report, indent=2, default=str))
 
+    try:
+        import mlflow
+        mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI")
+                                or f"sqlite:///{HERE / 'reports' / 'mlflow.db'}")
+        mlflow.set_experiment("automind-e2e")
+        s = get_settings()
+        with mlflow.start_run(run_name=args.name):
+            mlflow.log_params({"generation_model": s.generation_model,
+                               "router_model": s.router_model, "prompt_version": PROMPT_VERSION,
+                               "use_reranker": s.use_reranker, "use_rewrite": s.use_rewrite,
+                               "use_metadata_filters": s.use_metadata_filters, "n": len(rows)})
+            mlflow.log_metrics({k: v for k, v in scores.items() if v is not None})
+            mlflow.log_dict(report, "report.json")
+    except ImportError:
+        pass
+
+    gates = yaml.safe_load((HERE / "thresholds.yaml").read_text())
     failed = []
-    print(f"{'metric':<22}{'score':>8}{'gate':>8}")
-    for metric, score in report["scores"].items():
-        gate = gates.get(metric)
-        flag = ""
-        if gate is not None and score is not None and score < gate:
-            failed.append(metric)
-            flag = "  FAIL"
-        print(f"{metric:<22}{str(score):>8}{str(gate or '-'):>8}{flag}")
+    print(f"{'metric':<24}{'score':>10}{'gate':>10}")
+    for k, v in scores.items():
+        g, cap = gates["gates"].get(k), gates.get("ceilings", {}).get(k)
+        bad = (g is not None and v is not None and v < g) or (cap is not None and v > cap)
+        failed += [k] if bad else []
+        print(f"{k:<24}{str(v):>10}{str(g if g is not None else cap or '-'):>10}"
+              f"{'  FAIL' if bad else ''}")
     print(f"report: {out}")
     return 1 if failed else 0
 

@@ -1,48 +1,87 @@
-"""Chainlit front end for the agent: shows each step (route, plan, research, verify) live."""
+"""AutoMind chat (Streamlit): streams agent steps, shows citations, trace stats and feedback."""
 import json
 import os
 import uuid
 
-import chainlit as cl
 import httpx
+import streamlit as st
 
-API = os.getenv("REGRAG_API", "http://localhost:8000")
-STEP_LABELS = {"router": "Routing", "planner": "Planning", "researcher": "Researching",
-               "analyst": "Drafting", "verifier": "Verifying citations", "rag": "Searching"}
+API = os.getenv("AUTOMIND_API", "http://localhost:8000")
+STEP_LABELS = {"router": "Classifying intent", "rag": "Searching documents",
+               "sql": "Querying inventory", "planner": "Planning", "researcher": "Researching",
+               "analyst": "Drafting", "verifier": "Verifying citations"}
+EXAMPLES = ["What are the maintenance requirements for a Toyota RAV4?",
+            "Does the dealership warranty cover transmission repairs?",
+            "Which SUVs under $30,000 have AWD?",
+            "Compare the Honda CR-V and Toyota RAV4.",
+            "What are the most common complaints about the vehicles we sell?"]
+
+st.set_page_config(page_title="AutoMind AI", page_icon="🚗", layout="wide")
+st.title("AutoMind AI")
+st.caption("AutoCorp Motors assistant: vehicles, inventory, warranty, pricing and reviews. "
+           "Demo data is synthetic.")
+ss = st.session_state
+ss.setdefault("thread_id", str(uuid.uuid4()))
+ss.setdefault("history", [])
 
 
-@cl.on_chat_start
-async def start():
-    cl.user_session.set("thread_id", str(uuid.uuid4()))   # short-term memory per chat
-
-
-async def sse(client: httpx.AsyncClient, path: str, payload: dict):
-    async with client.stream("POST", f"{API}{path}", json=payload) as r:
+def sse(payload: dict):
+    with httpx.Client(timeout=180) as client, client.stream("POST", f"{API}/agent",
+                                                            json=payload) as r:
         event = None
-        async for line in r.aiter_lines():
+        for line in r.iter_lines():
             if line.startswith("event:"):
                 event = line.split(":", 1)[1].strip()
             elif line.startswith("data:"):
                 yield event, line[5:].lstrip(" ")
 
 
-@cl.on_message
-async def on_message(message: cl.Message):
-    payload = {"question": message.content, "thread_id": cl.user_session.get("thread_id"),
-               "user_id": cl.user_session.get("id") or "demo"}
-    answer = ""
-    async with httpx.AsyncClient(timeout=180) as client:
-        async for event, data in sse(client, "/agent", payload):
+def send_feedback(item: dict, rating: int) -> None:
+    httpx.post(f"{API}/feedback", json={"run_id": item["run_id"], "question": item["q"],
+                                        "answer": item["answer"], "rating": rating}, timeout=10)
+    st.toast("Thanks for the feedback")
+
+
+for i, item in enumerate(ss.history):
+    st.chat_message("user").write(item["q"])
+    with st.chat_message("assistant"):
+        st.markdown(item["answer"])
+        t = item.get("trace", {})
+        st.caption(f"intent {item.get('intent')} · route {item.get('route')} · "
+                   f"{t.get('latency_ms', 0) / 1000:.1f}s · {t.get('input_tokens', 0)}+"
+                   f"{t.get('output_tokens', 0)} tokens · ${t.get('cost_usd', 0):.4f} · "
+                   f"run {item['run_id'][:8]}")
+        c1, c2, _ = st.columns([1, 1, 10])
+        c1.button("👍", key=f"up{i}", on_click=send_feedback, args=(item, 1))
+        c2.button("👎", key=f"down{i}", on_click=send_feedback, args=(item, -1))
+
+with st.sidebar:
+    st.subheader("Try")
+    for ex in EXAMPLES:
+        if st.button(ex, use_container_width=True):
+            ss.pending = ex
+    if st.button("New conversation"):
+        ss.thread_id, ss.history = str(uuid.uuid4()), []
+        st.rerun()
+
+question = st.chat_input("Ask about a vehicle, policy, inventory or reviews") or ss.pop(
+    "pending", None)
+if question:
+    st.chat_message("user").write(question)
+    with st.chat_message("assistant"), st.status("Working…", expanded=False) as status:
+        result = {}
+        for event, data in sse({"question": question, "thread_id": ss.thread_id,
+                                "user_id": "streamlit"}):
             if event == "step":
                 step = json.loads(data)
-                label = STEP_LABELS.get(step["node"])
-                if label:
-                    async with cl.Step(name=label) as s:
-                        s.output = json.dumps({k: v for k, v in step.items() if k != "node"})
+                if step["node"] in STEP_LABELS:
+                    status.write(f"{STEP_LABELS[step['node']]} "
+                                 f"{json.dumps({k: v for k, v in step.items() if k != 'node'})}")
             elif event == "done":
-                answer = json.loads(data)["answer"]
-    await cl.Message(content=answer).send()
-
-# TODO(week 7): wire thumbs up/down to POST {API}/feedback. Chainlit's feedback hook
-# lives in its data layer and its API differs across versions, so check the docs for
-# the version you pin before implementing.
+                result = json.loads(data)
+            elif event == "error":
+                st.error(json.loads(data)["error"])
+        status.update(label="Done", state="complete")
+    if result:
+        ss.history.append({"q": question, **result})
+        st.rerun()
