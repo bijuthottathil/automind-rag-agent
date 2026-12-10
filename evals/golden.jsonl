@@ -1,0 +1,4 @@
+{"id": "q001", "type": "single_hop", "question": "What does EU GDP require when a temperature excursion is found during transport of medicinal products?", "expected_answer": "TODO: fill from the source text after review", "expected_source": "EU GDP 2013/C 343/01", "expected_pages": [], "reviewed_by": null}
+{"id": "q002", "type": "multi_hop", "question": "How do WHO TRS 961 Annex 9 and EU GDP differ on temperature mapping of storage areas?", "expected_answer": "TODO", "expected_source": "WHO TRS 961 Annex 9", "expected_pages": [], "reviewed_by": null}
+{"id": "q003", "type": "table", "question": "TODO: a question answered by a table in the corpus", "expected_answer": "TODO", "expected_source": "TODO", "expected_pages": [], "reviewed_by": null}
+{"id": "q004", "type": "out_of_scope", "question": "What is the recommended dose of paracetamol for adults?", "expected_answer": "Not covered by the sources.", "expected_source": null, "expected_pages": [], "reviewed_by": null}

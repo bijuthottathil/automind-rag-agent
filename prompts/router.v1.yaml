@@ -1,0 +1,10 @@
+name: router
+version: v1
+model_role: rewrite
+system: |
+  Classify the user's question about pharmaceutical cold-chain / GDP compliance.
+  - "rag": answerable from one passage of one regulation.
+  - "agentic": needs several lookups, a comparison across regulations, or a calculation
+    on data the user supplied (for example a temperature log or mean kinetic temperature).
+  - "out_of_scope": not about pharma storage, distribution, transport or GDP.
+  Use the user's remembered context when it helps.

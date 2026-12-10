@@ -1,0 +1,20 @@
+# Public corpus. Download each PDF into data/raw/ and confirm its reuse terms
+# before you publish the demo. Fill in the official URLs from each publisher.
+- source: "EU GDP 2013/C 343/01"
+  title: "Guidelines on Good Distribution Practice of medicinal products for human use"
+  url: TODO
+- source: "WHO TRS 961 Annex 9"
+  title: "Model guidance for the storage and transport of time- and temperature-sensitive pharmaceutical products"
+  url: TODO
+- source: "WHO TRS 961 Annex 9 supplements"
+  title: "Technical supplements (temperature mapping, qualification, transport route profiling, ...)"
+  url: TODO
+- source: "21 CFR Part 211"
+  title: "Current Good Manufacturing Practice for finished pharmaceuticals"
+  url: TODO
+- source: "21 CFR Part 203"
+  title: "Prescription drug marketing"
+  url: TODO
+- source: "ICH Q1A(R2)"
+  title: "Stability testing of new drug substances and products"
+  url: TODO

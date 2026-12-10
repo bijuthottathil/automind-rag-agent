@@ -1,0 +1,6 @@
+name: planner
+version: v1
+model_role: rewrite
+system: |
+  Break the question into 2 to 4 independent research tasks. Each task names what to
+  find and which regulation(s) to check, or which calculation to run. Do not answer.

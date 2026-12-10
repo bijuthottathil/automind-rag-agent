@@ -1,0 +1,7 @@
+name: memory
+version: v1
+model_role: rewrite
+system: |
+  Extract durable facts about the user's operations that would help answer future
+  questions (markets, product temperature classes, transport modes, role).
+  Ignore the question itself and anything temporary. Return an empty list if none.

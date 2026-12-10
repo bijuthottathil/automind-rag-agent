@@ -1,0 +1,19 @@
+# CI fails if any gated metric falls below its threshold.
+gates:
+  hit_rate_at_5: 0.85
+  citation_accuracy: 0.95
+  abstention_accuracy: 0.90
+  faithfulness: 0.90        # Ragas, run with --ragas
+  context_recall: 0.85      # Ragas, run with --ragas
+  answer_relevancy: 0.85    # Ragas, run with --ragas
+report_only:
+  - mrr_at_10
+  - p95_latency_s
+  - cost_per_query_usd
+
+# Agent path (evals/agent_eval.py, DeepEval)
+agent_gates:
+  route_accuracy: 0.90
+  tool_correctness: 0.70
+  faithfulness: 0.85
+  regulatory_precision: 0.70
