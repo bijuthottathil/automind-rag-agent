@@ -27,6 +27,7 @@ pdf = ["docling>=2.0"]                              # real manufacturer PDF manu
 ui = ["streamlit>=1.40", "pandas>=2.2"]
 eval = ["mlflow>=3.0", "ragas>=0.2", "datasets>=2.20", "deepeval>=3.0", "pandas>=2.2"]
 ops = ["agentops>=0.4", "langfuse>=2.50,<3", "mlflow>=3.0"]
+local = ["langchain-ollama>=0.3"]                   # LLM_PROVIDER=ollama: free local models
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6", "mypy>=1.11"]
 
 [build-system]

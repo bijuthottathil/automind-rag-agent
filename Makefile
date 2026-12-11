@@ -55,6 +55,9 @@ improve:           ## apply improvement steps 1..STEP and score: make improve ST
 ladder:            ## retrieval experiment ladder, no LLM needed, logged to MLflow
 	$(PY) evals/retrieval_ladder.py
 
+eval-local:        ## end-to-end eval on a free local model (Ollama), no API key
+	LLM_PROVIDER=ollama $(PY) evals/run_eval.py --limit 30 --name local
+
 eval:              ## end-to-end PR gate on a stratified 30-question sample
 	$(PY) evals/run_eval.py --limit 30
 

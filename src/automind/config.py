@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     router_effort: str = "low"
     use_refusal_fallback: bool = True     # server-side fallbacks on the answer call
 
+    # Free local alternative: LLM_PROVIDER=ollama runs every role on an open model via Ollama.
+    llm_provider: str = "anthropic"       # anthropic | ollama
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:14b"     # routing, answers, agent
+    ollama_judge_model: str = ""          # eval judge; empty = same as ollama_model
+    ollama_num_ctx: int = 16384           # Ollama's default window (2-4K) would cut off sources
+
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
@@ -66,6 +73,15 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def model_for(role: str) -> str:
+    """The model name a role runs on, for the configured provider."""
+    s = get_settings()
+    if s.llm_provider == "ollama":
+        return (s.ollama_judge_model or s.ollama_model) if role == "judge" else s.ollama_model
+    return {"generation": s.generation_model, "router": s.router_model,
+            "judge": s.judge_model}[role]
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:

@@ -67,6 +67,10 @@ def stream_answer(question: str, hits: list[Hit]) -> Iterator[str]:
         return
     s = get_settings()
     hits = prepare_hits(hits)
+    user = f"{format_sources(hits)}\n\nQuestion: {question}"
+    if s.llm_provider == "ollama":
+        yield from _stream_langchain(user, len(hits))
+        return
     kwargs = dict(model=s.generation_model, max_tokens=4096, system=SYSTEM,
                   output_config={"effort": s.generation_effort},
                   messages=[{"role": "user",
@@ -83,6 +87,18 @@ def stream_answer(question: str, hits: list[Hit]) -> Iterator[str]:
         record_llm(final.model, final.usage.input_tokens, final.usage.output_tokens)
         if final.stop_reason == "refusal":
             yield "\n\nI can't help with that request."
+
+
+def _stream_langchain(user: str, n_sources: int) -> Iterator[str]:
+    """Same prompt through the LangChain chat model (local Ollama). Usage is recorded by the
+    model's callback when the stream ends."""
+    from automind.agents.llm import chat
+    from automind.config import model_for
+
+    with span("generate_answer", kind="llm", model=model_for("generation"), sources=n_sources):
+        for chunk in chat("generation").stream([("system", SYSTEM), ("user", user)]):
+            if chunk.content:
+                yield chunk.content
 
 
 def answer(question: str, hits: list[Hit]) -> Answer:

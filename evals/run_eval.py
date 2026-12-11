@@ -159,8 +159,12 @@ def main() -> int:
         mlflow.set_experiment("automind-e2e")
         s = get_settings()
         with mlflow.start_run(run_name=args.name):
-            mlflow.log_params({"generation_model": s.generation_model,
-                               "router_model": s.router_model, "prompt_version": PROMPT_VERSION,
+            from automind.config import model_for
+            mlflow.log_params({"llm_provider": s.llm_provider,
+                               "generation_model": model_for("generation"),
+                               "router_model": model_for("router"),
+                               "judge_model": model_for("judge"),
+                               "prompt_version": PROMPT_VERSION,
                                "use_reranker": s.use_reranker, "use_rewrite": s.use_rewrite,
                                "use_metadata_filters": s.use_metadata_filters, "n": len(rows)})
             mlflow.log_metrics({k: v for k, v in scores.items() if v is not None})

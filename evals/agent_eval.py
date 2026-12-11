@@ -50,7 +50,14 @@ def main() -> int:
     ap.add_argument("--limit", type=int)
     args = ap.parse_args()
 
-    judge = AnthropicModel(model=get_settings().judge_model)
+    s = get_settings()
+    if s.llm_provider == "ollama":
+        from deepeval.models import OllamaModel
+
+        from automind.config import model_for
+        judge = OllamaModel(model=model_for("judge"), base_url=s.ollama_base_url)
+    else:
+        judge = AnthropicModel(model=s.judge_model)
     precision = GEval(
         name="Dealership precision", model=judge, threshold=0.7,
         evaluation_params=[LLMTestCaseParams.INPUT, LLMTestCaseParams.ACTUAL_OUTPUT],
