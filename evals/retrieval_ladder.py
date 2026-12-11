@@ -158,6 +158,8 @@ def main() -> int:
     ap.add_argument("--with-llm", action="store_true")
     ap.add_argument("--router", action="store_true")
     ap.add_argument("--gate", action="store_true", help="exit 1 if the final rung misses a gate")
+    ap.add_argument("--skip-slow", action="store_true",
+                    help="leave out steps marked slow (the CPU reranker); gate the last one run")
     ap.add_argument("--step", type=int, help="apply steps 0..N and score only step N (scorecard)")
     args = ap.parse_args()
 
@@ -201,6 +203,10 @@ def main() -> int:
             results.append({"name": rung["name"], "description": rung["description"],
                             "skipped": "needs LLM credentials (--with-llm)"})
             continue
+        if rung.get("slow") and args.skip_slow:
+            results.append({"name": rung["name"], "description": rung["description"],
+                            "skipped": "slow on CPU (--skip-slow)"})
+            continue
         apply_settings(settings)
         print(f"== {rung['name']}: {rung['description']}", flush=True)
         scores, rows = run_rung(items, args.router)
@@ -224,7 +230,8 @@ def check_gates(results: list[dict], sql_score: float) -> int:
     failed = [f"{k} {final[k]} < {gates[k]}" for k in GATED if final[k] < gates[k]]
     if sql_score < gates["sql_f1"]:
         failed.append(f"sql_f1 {sql_score} < {gates['sql_f1']}")
-    print("GATES:", "FAILED " + "; ".join(failed) if failed else "passed")
+    name = [r for r in results if "scores" in r][-1]["name"]
+    print(f"GATES on {name}:", "FAILED " + "; ".join(failed) if failed else "passed")
     return 1 if failed else 0
 
 

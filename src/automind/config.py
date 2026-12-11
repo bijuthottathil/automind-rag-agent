@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_max_length: int = 512   # tokens per (query, chunk) pair; chunks are shorter
 
     # Retrieval knobs (each one is a rung of the experiment ladder in evals/experiments.yaml)
     db_schema: str = "public"            # "naive" holds the fixed-size-chunk index for ablations

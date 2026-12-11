@@ -3,7 +3,8 @@
 #
 #   make baseline            step 0 only: scorecard against the gates (it fails)
 #   make improve STEP=3      apply steps 1..3, score step 3, show the change since the last run
-#   make ladder              every step in one table (CI)
+#   make ladder              every step in one table (nightly CI)
+#   --skip-slow              leave out slow steps (PR CI: the reranker on a CPU runner)
 #
 # The baseline is naive, not sabotaged: these are the defaults of a first RAG prototype.
 # Steps with needs_llm run only with Anthropic credentials (--with-llm).
@@ -38,6 +39,7 @@ experiments:
     description: Cross-encoder reranker (bge-reranker-v2-m3) over the fused top 30, keep 8
     why: fusion finds the right chunks but ranks them loosely; a cross-encoder reads query and chunk together
     settings: {use_reranker: true, rerank_top_n: 8}
+    slow: true   # 568M-param cross-encoder: ~1 s/question on a GPU, 10+ s on a CI CPU
   - name: v7_query_rewrite
     description: Claude Haiku rewrites the question into a standalone search query
     why: follow-ups like "and its towing capacity?" need the earlier turn

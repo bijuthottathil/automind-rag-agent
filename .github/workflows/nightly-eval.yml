@@ -5,8 +5,36 @@ on:
   workflow_dispatch:
 
 jobs:
-  eval:
+  retrieval-ladder:
+    # Every step including the reranker, no LLM: runs even without an Anthropic key
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: automind, POSTGRES_PASSWORD: automind, POSTGRES_DB: automind }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U automind" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://automind:automind@localhost:5432/automind
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: hf-bge-small-reranker-v2-m3 }
+      - run: pip install -e ".[ml]" mlflow
+      - run: psql "$DATABASE_URL" -q -f db/schema.sql && make ingest PY=python
+      - run: python evals/retrieval_ladder.py --gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: retrieval-ladder-full, path: evals/reports/ladder.* }
+
+  eval:
+    # Billed: needs the ANTHROPIC_API_KEY repository secret
+    if: ${{ vars.RUN_LLM_EVALS == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     services:
       db:
         image: pgvector/pgvector:pg16

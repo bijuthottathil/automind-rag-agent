@@ -8,7 +8,8 @@ from automind.retrieval.hybrid import Hit
 @lru_cache
 def _model():
     from sentence_transformers import CrossEncoder
-    return CrossEncoder(get_settings().reranker_model)
+    s = get_settings()
+    return CrossEncoder(s.reranker_model, max_length=s.reranker_max_length)
 
 
 def rerank(query: str, hits: list[Hit], top_n: int) -> list[Hit]:
