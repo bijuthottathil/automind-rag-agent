@@ -1,0 +1,17 @@
+# Run after each data or model change: loads inventory/reviews and (re)indexes documents.
+apiVersion: batch/v1
+kind: Job
+metadata: { name: automind-ingest, namespace: automind }
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: automind
+      containers:
+        - name: ingest
+          image: ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/automind:latest
+          command: ["sh", "-c", "python -m automind.ingest.structured && python -m automind.ingest.pipeline"]
+          envFrom:
+            - configMapRef: { name: automind-config }
+            - secretRef: { name: automind-secrets }

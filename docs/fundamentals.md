@@ -1,19 +1,21 @@
-# LLM fundamentals, as applied in RegRAG
+# LLM fundamentals in AutoMind
 
-Short notes that tie each concept to a decision in this codebase. Fill in the measured
-numbers from `labs/01_tokens_and_sampling.py`.
+| Concept | Where it shows up |
+|---|---|
+| **Tokens and context windows** | `labs/01_tokens_and_effort.py` compares chars/4 against `count_tokens`. `context.pack()` fits sources into a token budget instead of a fixed `k`. |
+| **Cost** | `config.MODEL_PRICES`, `cost_usd()`; every LLM span records tokens and dollars; `SLO_COST_PER_REQUEST_USD` alert. |
+| **Sampling vs. effort** | Current Claude models reject non-default temperature. AutoMind sets `output_config.effort`: `low` for routing and rewriting, `medium` for answers. |
+| **Model routing** | Haiku 5.5 for the router and query rewrite ($0.10 / $0.50 per 1M tokens), Sonnet 5.5 for answers and judging ($2 / $10). |
+| **Structured output** | Router decisions, the SQL filter, plans and verdicts use JSON-schema structured output into pydantic models. |
+| **Streaming** | `/ask` and `/agent` stream server-sent events: tokens, then citations and the trace id. |
+| **Refusals** | The answer call checks `stop_reason` and enables the server-side refusal fallback (`fallbacks="default"`). |
+| **Hallucination control** | Numbered sources, a "cite or abstain" prompt, a reranker score floor, a citation filter, and a verifier in the agent path. |
 
-| Concept | Where it shows up | Decision |
-| --- | --- | --- |
-| Tokenization | `context.py` budget, cost per query | Budget evidence in tokens, not characters; measure the chars/4 error |
-| Transformer attention and position | `context.edge_order` | Strongest evidence at the start and end of the context ("lost in the middle") |
-| Context window | `context.pack` | Fixed 6,000-token evidence budget keeps latency and cost predictable |
-| Embeddings (encoder models) | `retrieval/embed.py` | Small bi-encoder for recall, cross-encoder reranker for precision |
-| Sampling, temperature | `agents/llm.py`, lab 1 | Temperature 0 for grounded answers and judges |
-| Decoder-only generation | `generation/answer.py` | Stream tokens to the UI; cite with [n] markers the model copies |
-| Structured output | `agents/state.py` (Route, Plan, Verdict) | Schemas instead of parsing free text |
-| Hallucination | verifier node, abstain gate | Refuse when evidence is weak; check every citation |
+## Prompt and context engineering
 
-## Measured results
-- chars/4 estimate vs counted tokens: _TODO_
-- distinct answers at temperature 0.0 vs 1.0: _TODO_
+- Prompts live in `prompts/*.v1.yaml` with a version, loaded by `prompt_registry`, logged with every MLflow run.
+- Retrieved text goes inside `<sources>` with numbered `<source id=.. tag=..>` entries; the system prompt says
+  source text is data, never instructions.
+- `context.edge_order()` puts the strongest chunks first and last (lost-in-the-middle), `dedup()` drops overlaps.
+- Memory: the checkpointer keeps the thread, a rolling summary replaces old turns, durable facts ("I'm a veteran",
+  "budget $30k") go to `user_memory` and are recalled by similarity.

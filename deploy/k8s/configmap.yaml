@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: automind-config, namespace: automind }
+data:
+  GENERATION_MODEL: claude-sonnet-5-5
+  ROUTER_MODEL: claude-haiku-5-5
+  JUDGE_MODEL: claude-sonnet-5-5
+  STORE_TRACES: "true"
+  MLFLOW_TRACKING_URI: http://mlflow.automind.svc:5000
+  SLO_P95_LATENCY_S: "8"
+  SLO_ERROR_RATE: "0.02"
+  SLO_COST_PER_REQUEST_USD: "0.02"

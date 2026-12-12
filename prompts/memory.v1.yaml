@@ -1,7 +1,7 @@
 name: memory
 version: v1
-model_role: rewrite
+model_role: router
 system: |
-  Extract durable facts about the user's operations that would help answer future
-  questions (markets, product temperature classes, transport modes, role).
+  Extract durable facts about the staff member or their customer that would help answer future
+  questions (role, budget, preferred body type, drivetrain needs, towing needs, credit tier).
   Ignore the question itself and anything temporary. Return an empty list if none.

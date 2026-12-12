@@ -1,0 +1,65 @@
+stock_id,vin,year,make,model,trim,model_key,body_type,drivetrain,fuel_type,engine,transmission,mpg_city,mpg_hwy,mileage,exterior_color,list_price,days_in_stock,status,location,title_status,structural_damage,warranty_tier
+AC-1001,SYN01001350840362,2019,Toyota,RAV4,LE,toyota_rav4,SUV,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,27,35,70168,Black,23099,24,reserved,Main Street lot,Clean,False,Certified
+AC-1002,SYN01002446030977,2020,Toyota,RAV4,XLE,toyota_rav4,SUV,AWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,27,34,57068,White,27599,108,available,Riverside lot,Clean,False,Certified
+AC-1003,SYN01003427094030,2021,Toyota,RAV4,Adventure,toyota_rav4,SUV,AWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,27,34,54283,Green,32099,24,available,Riverside lot,Clean,False,Certified
+AC-1004,SYN01004524415910,2022,Toyota,RAV4,Hybrid XLE,toyota_rav4,SUV,AWD,Hybrid,"2.5L 4-cylinder hybrid, 219 hp combined",8-speed automatic,41,38,57113,Gray,33399,81,available,Main Street lot,Clean,False,Certified
+AC-1005,SYN01005572562610,2023,Toyota,RAV4,LE,toyota_rav4,SUV,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,27,35,39547,White,32499,95,available,Riverside lot,Clean,False,Certified
+AC-1006,SYN01006137054557,2019,Toyota,RAV4,XLE,toyota_rav4,SUV,AWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,27,34,79353,Gray,25399,82,available,Riverside lot,Clean,False,Certified
+AC-1007,SYN01007229223641,2020,Toyota,RAV4,Adventure,toyota_rav4,SUV,AWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,27,34,62250,Black,30699,67,available,Riverside lot,Clean,False,Certified
+AC-1008,SYN01008293955150,2021,Toyota,RAV4,Hybrid XLE,toyota_rav4,SUV,AWD,Hybrid,"2.5L 4-cylinder hybrid, 219 hp combined",8-speed automatic,41,38,60773,Black,31699,68,available,Main Street lot,Clean,False,Certified
+AC-1009,SYN01009542803596,2023,Honda,CR-V,EX,honda_crv,SUV,FWD,Gasoline,"1.5L turbocharged 4-cylinder, 190 hp",CVT,28,34,35974,Green,28099,32,available,Main Street lot,Rebuilt,False,As-Is
+AC-1010,SYN01010148966795,2024,Honda,CR-V,EX-L,honda_crv,SUV,AWD,Gasoline,"1.5L turbocharged 4-cylinder, 190 hp",CVT,27,32,26146,Black,34099,43,reserved,Main Street lot,Clean,False,Certified
+AC-1011,SYN01011447578220,2023,Honda,CR-V,Sport Hybrid,honda_crv,SUV,AWD,Hybrid,"2.0L 4-cylinder two-motor hybrid, 204 hp combined",CVT,40,34,30252,Blue,31899,27,available,Riverside lot,Clean,False,Certified
+AC-1012,SYN01012715476403,2024,Honda,CR-V,Sport Touring Hybrid,honda_crv,SUV,AWD,Hybrid,"2.0L 4-cylinder two-motor hybrid, 204 hp combined",CVT,40,34,139573,White,32799,59,available,Main Street lot,Clean,False,As-Is
+AC-1013,SYN01013586211638,2023,Honda,CR-V,EX,honda_crv,SUV,FWD,Gasoline,"1.5L turbocharged 4-cylinder, 190 hp",CVT,28,34,34561,Black,28499,93,available,Riverside lot,Clean,False,Certified
+AC-1014,SYN01014290061490,2024,Honda,CR-V,EX-L,honda_crv,SUV,AWD,Gasoline,"1.5L turbocharged 4-cylinder, 190 hp",CVT,27,32,20974,Blue,33599,29,sold,Main Street lot,Clean,False,Certified
+AC-1015,SYN01015560357265,2023,Honda,CR-V,Sport Hybrid,honda_crv,SUV,AWD,Hybrid,"2.0L 4-cylinder two-motor hybrid, 204 hp combined",CVT,40,34,36157,Red,30899,12,available,Main Street lot,Clean,True,Standard
+AC-1016,SYN01016807081130,2024,Honda,CR-V,Sport Touring Hybrid,honda_crv,SUV,AWD,Hybrid,"2.0L 4-cylinder two-motor hybrid, 204 hp combined",CVT,40,34,26026,Gray,37599,111,reserved,Riverside lot,Clean,False,Certified
+AC-1017,SYN01017354661438,2019,Toyota,Camry,LE,toyota_camry,Sedan,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,28,39,80413,Green,18699,15,available,Main Street lot,Clean,False,Certified
+AC-1018,SYN01018626389637,2020,Toyota,Camry,SE,toyota_camry,Sedan,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,28,39,65575,Silver,23399,8,reserved,Riverside lot,Clean,False,Certified
+AC-1019,SYN01019671652423,2021,Toyota,Camry,XSE AWD,toyota_camry,Sedan,AWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,25,34,68233,Blue,28499,64,available,Main Street lot,Clean,False,Certified
+AC-1020,SYN01020365460898,2022,Toyota,Camry,XLE V6,toyota_camry,Sedan,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,28,39,48702,Black,34299,102,available,Riverside lot,Clean,False,Certified
+AC-1021,SYN01021964511212,2019,Toyota,Camry,LE,toyota_camry,Sedan,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,28,39,83374,Silver,19199,108,available,Main Street lot,Clean,False,Certified
+AC-1022,SYN01022339747939,2020,Toyota,Camry,SE,toyota_camry,Sedan,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,28,39,70791,Silver,22199,107,available,Main Street lot,Clean,False,Certified
+AC-1023,SYN01023402583427,2021,Toyota,Camry,XSE AWD,toyota_camry,Sedan,AWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,25,34,52941,Red,29399,41,available,Riverside lot,Clean,False,Certified
+AC-1024,SYN01024821197037,2022,Toyota,Camry,XLE V6,toyota_camry,Sedan,FWD,Gasoline,"2.5L 4-cylinder, 203 hp",8-speed automatic,28,39,46949,Silver,34099,66,available,Main Street lot,Clean,False,Certified
+AC-1025,SYN01025213822756,2022,Honda,Civic,LX,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,37269,Green,18099,110,available,Riverside lot,Clean,False,Certified
+AC-1026,SYN01026941033688,2023,Honda,Civic,Sport,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,40040,Gray,20799,69,available,Riverside lot,Clean,False,Certified
+AC-1027,SYN01027581359326,2022,Honda,Civic,EX,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,53752,Green,20299,79,available,Riverside lot,Rebuilt,False,As-Is
+AC-1028,SYN01028172193055,2023,Honda,Civic,Touring,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,38960,White,25299,17,available,Main Street lot,Clean,False,Certified
+AC-1029,SYN01029681909283,2022,Honda,Civic,LX,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,48714,White,17299,70,available,Main Street lot,Clean,False,Certified
+AC-1030,SYN01030463043387,2023,Honda,Civic,Sport,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,40561,Blue,21299,105,sold,Riverside lot,Clean,False,Certified
+AC-1031,SYN01031250607186,2022,Honda,Civic,EX,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,43966,White,20199,18,sold,Main Street lot,Clean,False,Certified
+AC-1032,SYN01032587567825,2023,Honda,Civic,Touring,honda_civic,Sedan,FWD,Gasoline,"2.0L 4-cylinder, 158 hp",CVT,31,40,42061,Blue,25499,51,available,Riverside lot,Clean,False,Certified
+AC-1033,SYN01033308251354,2021,Ford,F-150,XL,ford_f150,Truck,RWD,Gasoline,"3.3L V6, 290 hp",10-speed automatic,20,24,66554,Blue,28499,42,sold,Main Street lot,Clean,False,Certified
+AC-1034,SYN01034489655422,2022,Ford,F-150,XLT,ford_f150,Truck,4WD,Gasoline,"3.3L V6, 290 hp",10-speed automatic,18,23,47907,Silver,38599,94,available,Main Street lot,Clean,False,Certified
+AC-1035,SYN01035315128916,2023,Ford,F-150,Lariat,ford_f150,Truck,4WD,Gasoline,"3.3L V6, 290 hp",10-speed automatic,18,23,28116,White,48599,24,available,Riverside lot,Clean,False,Certified
+AC-1036,SYN01036913592273,2021,Ford,F-150,PowerBoost Lariat,ford_f150,Truck,4WD,Hybrid,"3.5L PowerBoost full hybrid, 430 hp",10-speed automatic,25,25,131492,Silver,44099,34,available,Riverside lot,Clean,False,As-Is
+AC-1037,SYN01037800550595,2022,Ford,F-150,XL,ford_f150,Truck,RWD,Gasoline,"3.3L V6, 290 hp",10-speed automatic,20,24,37201,Blue,31699,101,available,Riverside lot,Clean,False,Certified
+AC-1038,SYN01038419138103,2023,Ford,F-150,XLT,ford_f150,Truck,4WD,Gasoline,"3.3L V6, 290 hp",10-speed automatic,18,23,32539,White,41299,79,available,Main Street lot,Clean,False,Certified
+AC-1039,SYN01039307130404,2021,Ford,F-150,Lariat,ford_f150,Truck,4WD,Gasoline,"3.3L V6, 290 hp",10-speed automatic,18,23,45653,Silver,43999,21,available,Main Street lot,Clean,False,Certified
+AC-1040,SYN01040391976592,2022,Ford,F-150,PowerBoost Lariat,ford_f150,Truck,4WD,Hybrid,"3.5L PowerBoost full hybrid, 430 hp",10-speed automatic,25,25,49366,Blue,49499,81,available,Riverside lot,Clean,False,Certified
+AC-1041,SYN01041397126991,2020,Subaru,Outback,Base,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,81077,Black,21799,100,available,Main Street lot,Clean,False,Certified
+AC-1042,SYN01042679698997,2021,Subaru,Outback,Premium,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,58073,Black,26699,78,available,Riverside lot,Clean,False,Certified
+AC-1043,SYN01043309124131,2022,Subaru,Outback,Limited,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,43066,Black,32899,90,available,Main Street lot,Clean,False,Certified
+AC-1044,SYN01044430908934,2020,Subaru,Outback,Onyx Edition XT,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,83552,Silver,30599,114,available,Main Street lot,Rebuilt,False,As-Is
+AC-1045,SYN01045446823944,2021,Subaru,Outback,Base,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,65926,Blue,24599,109,available,Riverside lot,Clean,False,Certified
+AC-1046,SYN01046645620746,2022,Subaru,Outback,Premium,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,50116,Blue,29499,100,available,Main Street lot,Clean,False,Certified
+AC-1047,SYN01047596148537,2020,Subaru,Outback,Limited,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,75627,Red,28499,37,available,Main Street lot,Clean,False,Certified
+AC-1048,SYN01048751141135,2021,Subaru,Outback,Onyx Edition XT,subaru_outback,Wagon,AWD,Gasoline,"2.5L flat-4, 182 hp",CVT,26,33,48121,Silver,33499,25,available,Riverside lot,Clean,False,Certified
+AC-1049,SYN01049638560090,2021,Mazda,CX-5,2.5 S Select,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,53966,Silver,23999,97,available,Riverside lot,Clean,False,Certified
+AC-1050,SYN01050289788302,2022,Mazda,CX-5,2.5 S Preferred,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,40170,White,28299,28,available,Main Street lot,Clean,False,Certified
+AC-1051,SYN01051191471495,2023,Mazda,CX-5,2.5 Carbon Edition,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,35905,Green,31099,71,available,Riverside lot,Clean,False,Certified
+AC-1052,SYN01052640687568,2021,Mazda,CX-5,2.5 Turbo Signature,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,69990,Black,32999,115,available,Main Street lot,Clean,True,Standard
+AC-1053,SYN01053628419694,2022,Mazda,CX-5,2.5 S Select,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,40072,Red,25699,39,available,Main Street lot,Clean,False,Certified
+AC-1054,SYN01054443464411,2023,Mazda,CX-5,2.5 S Preferred,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,33912,White,29699,34,available,Main Street lot,Clean,False,Certified
+AC-1055,SYN01055297064477,2021,Mazda,CX-5,2.5 Carbon Edition,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,71932,Green,26199,3,reserved,Main Street lot,Clean,False,Certified
+AC-1056,SYN01056563780839,2022,Mazda,CX-5,2.5 Turbo Signature,mazda_cx5,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",6-speed automatic,24,30,45576,Silver,35499,66,available,Main Street lot,Clean,False,Certified
+AC-1057,SYN01057606369033,2022,Hyundai,Tucson,SE,hyundai_tucson,SUV,FWD,Gasoline,"2.5L 4-cylinder, 187 hp",8-speed automatic,26,33,50230,Red,21399,5,available,Riverside lot,Clean,False,Certified
+AC-1058,SYN01058250436847,2023,Hyundai,Tucson,SEL,hyundai_tucson,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",8-speed automatic,24,29,27626,Silver,27599,105,reserved,Riverside lot,Clean,False,Certified
+AC-1059,SYN01059753574056,2022,Hyundai,Tucson,N Line,hyundai_tucson,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",8-speed automatic,24,29,44045,Blue,26199,50,available,Main Street lot,Clean,False,Certified
+AC-1060,SYN01060867355961,2023,Hyundai,Tucson,Hybrid Limited,hyundai_tucson,SUV,AWD,Hybrid,"1.6L turbo hybrid, 226 hp combined",8-speed automatic,37,36,37237,White,33099,72,available,Main Street lot,Clean,False,Certified
+AC-1061,SYN01061790167329,2022,Hyundai,Tucson,SE,hyundai_tucson,SUV,FWD,Gasoline,"2.5L 4-cylinder, 187 hp",8-speed automatic,26,33,44546,Gray,22599,109,available,Main Street lot,Clean,False,Certified
+AC-1062,SYN01062996300799,2023,Hyundai,Tucson,SEL,hyundai_tucson,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",8-speed automatic,24,29,36354,White,27899,115,available,Riverside lot,Clean,False,Certified
+AC-1063,SYN01063797388959,2022,Hyundai,Tucson,N Line,hyundai_tucson,SUV,AWD,Gasoline,"2.5L 4-cylinder, 187 hp",8-speed automatic,24,29,39236,Green,26999,8,available,Main Street lot,Clean,False,Certified
+AC-1064,SYN01064401925765,2023,Hyundai,Tucson,Hybrid Limited,hyundai_tucson,SUV,AWD,Hybrid,"1.6L turbo hybrid, 226 hp combined",8-speed automatic,37,36,42509,Silver,33299,93,available,Main Street lot,Clean,False,Certified

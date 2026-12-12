@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: automind-ui, namespace: automind }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: automind-ui } }
+  template:
+    metadata: { labels: { app: automind-ui } }
+    spec:
+      containers:
+        - name: ui
+          image: ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/automind:latest
+          command: ["streamlit", "run", "ui/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+          env: [{ name: AUTOMIND_API, value: "http://automind-api.automind.svc" }]
+          ports: [{ containerPort: 8501 }]
+          resources: { requests: { cpu: 100m, memory: 256Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: automind-ui, namespace: automind }
+spec:
+  selector: { app: automind-ui }
+  ports: [{ port: 80, targetPort: 8501 }]

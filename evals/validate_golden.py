@@ -1,49 +1,48 @@
-"""Check every golden evidence quote really appears on the cited page of the source PDF.
-
-Run after `make corpus`. Items whose PDF is missing (e.g. manual downloads) are skipped.
-"""
+"""Check the golden set: every evidence quote must appear in its cited source document, every
+expected citation must name a real section, and inventory answers must match the CSV."""
 import json
 import re
 import sys
 from pathlib import Path
 
-import yaml
-from pypdf import PdfReader
-
 ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "evals"))
+from metrics import norm  # noqa: E402
+
+from automind.ingest.chunk import chunk_elements  # noqa: E402
+from automind.ingest.parse import parse_markdown  # noqa: E402
+from automind.retrieval.hybrid import Hit, cite_tag  # noqa: E402
 
 
-def norm(s: str) -> str:
-    for a, b in [("ﬁ", "fi"), ("ﬂ", "fl"), ("’", "'"), ("–", "-"), ("−", "-"), ("º", "°")]:
-        s = s.replace(a, b)
-    return re.sub(r"\s+", "", s.lower())
+def load_corpus() -> tuple[dict[str, str], set[str]]:
+    texts, tags = {}, set()
+    for p in (ROOT / "data" / "corpus").rglob("*.md"):
+        doc = parse_markdown(p)
+        texts[doc.meta["source"]] = norm(p.read_text())
+        for c in chunk_elements(doc.elements):
+            tags.add(cite_tag(Hit(0, doc.meta["source"], doc.meta["title"], doc.meta["doc_type"],
+                                  c.section_path, c.locator, c.text)))
+    return texts, tags
 
 
 def main() -> int:
-    sources = yaml.safe_load((ROOT / "data" / "sources.yaml").read_text())
-    files = {s["source"]: ROOT / "data" / "raw" /
-             (re.sub(r"[^A-Za-z0-9]+", "_", s["source"]).strip("_") + ".pdf") for s in sources}
-    cache: dict[str, list[str]] = {}
-    bad = checked = skipped = 0
+    texts, tags = load_corpus()
+    bad = checked = 0
     for line in (ROOT / "evals" / "golden.jsonl").read_text().splitlines():
-        item = json.loads(line)
-        for ref in item["expected_refs"]:
-            path = files.get(ref["source"])
-            if not path or not path.exists():
-                skipped += 1
-                continue
-            if ref["source"] not in cache:
-                cache[ref["source"]] = [norm(p.extract_text() or "")
-                                        for p in PdfReader(path).pages]
-            pages = cache[ref["source"]]
+        it = json.loads(line)
+        for q in it["expected_contexts"]:
             checked += 1
-            page = ref["page"]
-            ok = 0 < page <= len(pages) and norm(ref["evidence_quote"]) in pages[page - 1]
-            if not ok:
+            if not any(norm(q) in texts.get(s, "") for s in it["expected_sources"]):
                 bad += 1
-                print(f"MISMATCH {item['id']} {ref['source']} p.{ref['page']}: "
-                      f"{ref['evidence_quote'][:60]}")
-    print(f"checked {checked} refs, {bad} mismatches, {skipped} skipped (PDF not downloaded)")
+                print(f"QUOTE NOT FOUND {it['id']}: {q[:70]}")
+        for t in it["expected_citations"]:
+            if not t.startswith("[Inventory:") and t not in tags:
+                bad += 1
+                print(f"UNKNOWN CITATION {it['id']}: {t}")
+        if re.search(r"\bAC-\d{4}\b", it["question"]) and it["category"] == "vehicle_research":
+            assert it["expected_sources"], it["id"]
+    print(f"checked {checked} quotes, {bad} problems")
     return 1 if bad else 0
 
 

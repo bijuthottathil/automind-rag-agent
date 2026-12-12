@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: automind
+  namespace: automind
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:ACCOUNT:certificate/CHANGE_ME
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    # SSE: keep idle connections open long enough for agent answers to stream
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=120
+spec:
+  ingressClassName: alb
+  rules:
+    - host: automind.example.com
+      http:
+        paths:
+          - { path: /api, pathType: Prefix, backend: { service: { name: automind-api, port: { number: 80 } } } }
+          - { path: /, pathType: Prefix, backend: { service: { name: automind-ui, port: { number: 80 } } } }

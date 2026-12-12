@@ -1,45 +1,60 @@
 name: nightly-eval
-
+# Full golden set, query-rewrite rung, DeepEval agent set and red-team, logged to MLflow.
 on:
-  schedule: [{ cron: "0 3 * * *" }]
+  schedule: [{ cron: "0 6 * * *" }]
   workflow_dispatch:
 
 jobs:
-  full-eval:
+  retrieval-ladder:
+    # Every step including the reranker, no LLM: runs even without an Anthropic key
     runs-on: ubuntu-latest
-    permissions: { contents: write }
+    timeout-minutes: 90
     services:
       db:
         image: pgvector/pgvector:pg16
-        env: { POSTGRES_USER: regrag, POSTGRES_PASSWORD: regrag, POSTGRES_DB: regrag }
+        env: { POSTGRES_USER: automind, POSTGRES_PASSWORD: automind, POSTGRES_DB: automind }
         ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U regrag" --health-interval 5s --health-retries 10
+        options: --health-cmd "pg_isready -U automind" --health-interval 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://regrag:regrag@localhost:5432/regrag
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      DATABASE_URL: postgresql://automind:automind@localhost:5432/automind
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: pip install -e ".[eval]"
       - uses: actions/cache@v4
-        with:
-          path: |
-            data/raw
-            ~/.cache/huggingface
-          key: corpus-${{ hashFiles('data/sources.yaml') }}
-      - run: python scripts/download_corpus.py
-      - run: python evals/validate_golden.py
-      - run: psql "$DATABASE_URL" -f db/schema.sql
-      - run: python -m regrag.ingest.pipeline data/raw
-      - run: python evals/run_eval.py --ragas
+        with: { path: ~/.cache/huggingface, key: hf-bge-small-reranker-v2-m3 }
+      - run: pip install -e ".[ml]" mlflow
+      - run: psql "$DATABASE_URL" -q -f db/schema.sql && make ingest PY=python
+      - run: python evals/retrieval_ladder.py --gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: retrieval-ladder-full, path: evals/reports/ladder.* }
+
+  eval:
+    # Billed: needs the ANTHROPIC_API_KEY repository secret
+    if: ${{ vars.RUN_LLM_EVALS == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: automind, POSTGRES_PASSWORD: automind, POSTGRES_DB: automind }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U automind" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://automind:automind@localhost:5432/automind
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e ".[ml,eval,ops]"
+      - run: psql "$DATABASE_URL" -q -f db/schema.sql && make ingest PY=python
+      - run: python evals/retrieval_ladder.py --with-llm --router --gate
+      - run: python evals/run_eval.py --name nightly
       - run: python evals/agent_eval.py
       - run: python evals/redteam_eval.py
-      - name: Commit report
-        run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add evals/reports/
-          git commit -m "nightly eval report" || echo "no changes"
-          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: nightly-eval, path: evals/reports/ }
