@@ -35,3 +35,18 @@ def test_ollama_uses_local_model_for_every_role(provider):
 
 def test_local_models_cost_nothing():
     assert config.cost_usd("qwen2.5:14b", 10_000, 2_000) == 0.0
+
+
+def test_salvage_keeps_the_valid_fields():
+    from pydantic import ValidationError
+
+    from automind.agents.llm import StructuredOutputError, salvage
+    from automind.sql.inventory import InventoryFilter
+
+    data = {"body_types": ["SUV"], "fuel_types": ["Electric"], "max_price": 15000}
+    try:
+        InventoryFilter.model_validate(data)
+    except ValidationError as e:
+        f, dropped = salvage(InventoryFilter, StructuredOutputError(str(e), data, e))
+    assert dropped == ["fuel_types"]
+    assert f.body_types == ["SUV"] and f.max_price == 15000 and f.fuel_types is None

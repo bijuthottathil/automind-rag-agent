@@ -13,7 +13,8 @@ def test_routing_table():
     assert route_for("inventory", False) == "sql"
     assert route_for("inventory", True) == "agentic"
     assert route_for("comparison", False) == "agentic"
-    assert route_for("reviews", False) == "agentic"
+    assert route_for("reviews", False) == "rag"
+    assert route_for("reviews", True) == "agentic"
     assert route_for("out_of_scope", True) == "out_of_scope"
 
 

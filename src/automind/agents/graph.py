@@ -17,9 +17,9 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
-from automind.agentops import current_run, traced
+from automind.agentops import current_run, span, traced
 from automind.agents import memory
-from automind.agents.llm import chat, structured
+from automind.agents.llm import chat, salvage, structured
 from automind.agents.researcher import research
 from automind.agents.state import AgentState, Plan, Route, Verdict
 from automind.generation.answer import answer as rag_answer
@@ -29,12 +29,14 @@ from automind.retrieval.pipeline import filters_for, retrieve
 from automind.sql import inventory as inv
 
 MAX_REVISIONS = 2
+ROUTER_PROMPT = "v2"
+SQL_FILTER_PROMPT = "v2"
 TAG_RX = re.compile(r"\[(?:[^\[\]]+? § [^\[\]]+|[^\[\]]+?, pp?\. [\d\-]+|Inventory: AC-\d{4}"
                     r"|Inventory stats: [a-z_]+|Review stats: [a-z0-9_]+|Calculator: [a-z_]+)\]")
 OUT_OF_SCOPE = ("Not covered by the sources. I can answer questions about AutoCorp's vehicles, "
                 "inventory, warranty and pricing policies, maintenance and customer reviews.")
 RAG_INTENTS = {"vehicle_research", "warranty_policy"}
-AGENT_INTENTS = {"comparison", "reviews"}
+AGENT_INTENTS = {"comparison"}  # reviews: RAG over review summaries unless complex
 
 
 def route_for(intent: str, complex_: bool) -> str:
@@ -71,7 +73,8 @@ def router(state: AgentState) -> AgentState:
         intent, complex_ = "out_of_scope", False
     else:
         r = structured("router", Route).invoke(
-            [("system", system("router")), ("user", f"{_context(state)}\n\n{state['question']}")])
+            [("system", system("router", ROUTER_PROMPT)),
+             ("user", f"{_context(state)}\n\n{state['question']}")])
         intent, complex_ = r.intent, r.complex
     route = route_for(intent, complex_)
     run = current_run()
@@ -90,9 +93,57 @@ def rag(state: AgentState) -> AgentState:
             "context_sources": ans.context_sources}
 
 
+NUMBER_RX = re.compile(r"\$?\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k\b)?", re.I)
+
+
+def numbers_in(text: str) -> set[int]:
+    """Prices, mileages and years stated in the question: '$30,000' / '30k' -> 30000."""
+    out = set()
+    for num, k in NUMBER_RX.findall(text):
+        v = float(num.replace(",", "")) * (1000 if k else 1)
+        if v >= 100:  # skip small counts ("2 cars", "top 3")
+            out.add(int(v))
+    return out
+
+
+def unused_numbers(question: str, f: inv.InventoryFilter) -> set[int]:
+    used = {int(v) for v in (f.min_price, f.max_price, f.max_mileage, f.min_year, f.max_year)
+            if v is not None}
+    return numbers_in(question) - used
+
+
+def _inventory_filter(question: str) -> inv.InventoryFilter:
+    """Fill the filter, then check it. One retry, with feedback, if the output doesn't validate
+    or a number from the question (a price, mileage or year) went unused."""
+    msgs = [("system", system("sql_filter", SQL_FILTER_PROMPT)), ("user", question)]
+    with span("inventory_filter", kind="llm") as sp:
+        try:
+            f = structured("router", inv.InventoryFilter).invoke(msgs)
+        except Exception as e:  # noqa: BLE001 - validation or parsing error from the model
+            msgs.append(("user", f"That filter was invalid: {str(e)[:500]}\n"
+                                 "Use only the schema's field names and allowed values."))
+            sp.set(retry="invalid")
+            try:
+                return structured("router", inv.InventoryFilter).invoke(msgs)
+            except Exception as e2:  # noqa: BLE001
+                # Still invalid (e.g. fuel_types "Electric", which we don't stock): keep the
+                # valid conditions and drop the rest, rather than failing the request.
+                f, dropped = salvage(inv.InventoryFilter, e2)
+                sp.set(dropped_fields=dropped)
+                return f
+        missing = unused_numbers(question, f)
+        if missing:
+            sp.set(retry="unused_numbers", missing=sorted(missing))
+            msgs += [("assistant", f.model_dump_json(exclude_none=True)),
+                     ("user", f"The question mentions {', '.join(map(str, sorted(missing)))} but "
+                              "your filter does not use it. Return the complete filter with every "
+                              "condition from the question.")]
+            f = structured("router", inv.InventoryFilter).invoke(msgs)
+        return f
+
+
 def sql(state: AgentState) -> AgentState:
-    f = structured("router", inv.InventoryFilter).invoke(
-        [("system", system("sql_filter")), ("user", state["question"])])
+    f = _inventory_filter(state["question"])
     rows = inv.search_inventory(f)
     applied = f.model_dump(exclude_none=True, exclude={"limit", "sort_by"})
     if not rows:

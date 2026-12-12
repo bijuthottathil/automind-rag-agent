@@ -8,7 +8,7 @@ safe against prompt injection and makes it exactly testable.
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from automind.agentops import span
 from automind.config import get_settings
@@ -28,17 +28,22 @@ GROUPS = {"body_type", "make", "model", "drivetrain", "fuel_type", "warranty_tie
 
 
 class InventoryFilter(BaseModel):
-    body_types: list[BodyType] | None = None
-    makes: list[str] | None = Field(None, description="e.g. ['Toyota']")
-    models: list[str] | None = Field(None, description="e.g. ['RAV4', 'CR-V']")
-    drivetrains: list[Drivetrain] | None = None
+    # Unknown keys are an error, not silently dropped: a model that writes "body_type" instead of
+    # "body_types" would otherwise run a much broader query than the user asked for. It also puts
+    # additionalProperties: false in the JSON schema, so constrained decoding can't invent keys.
+    model_config = ConfigDict(extra="forbid")
+
+    body_types: list[BodyType] | None = Field(None, description="SUV, sedan, truck/pickup, wagon")
+    makes: list[str] | None = Field(None, description="brand, e.g. ['Toyota']")
+    models: list[str] | None = Field(None, description="model name, e.g. ['RAV4', 'CR-V']")
+    drivetrains: list[Drivetrain] | None = Field(None, description="AWD, FWD, 4WD (4x4), RWD")
     fuel_types: list[Literal["Gasoline", "Hybrid"]] | None = None
-    min_price: float | None = None
-    max_price: float | None = None
-    max_mileage: int | None = None
-    min_year: int | None = None
+    min_price: float | None = Field(None, description="USD")
+    max_price: float | None = Field(None, description="USD: 'under $30,000' -> 30000")
+    max_mileage: int | None = Field(None, description="miles: 'under 40k miles' -> 40000")
+    min_year: int | None = Field(None, description="model year: '2023 or newer' -> 2023")
     max_year: int | None = None
-    warranty_tiers: list[Tier] | None = None
+    warranty_tiers: list[Tier] | None = Field(None, description="Certified, Standard, As-Is")
     statuses: list[Status] = Field(default_factory=lambda: ["available"])
     sort_by: Literal["price_asc", "price_desc", "mileage_asc", "year_desc",
                      "days_in_stock_desc", "mpg_desc"] = "price_asc"

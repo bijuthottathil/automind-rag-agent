@@ -51,7 +51,7 @@ def item(category, question, answer, refs, route=None, **extra) -> dict:
             "expected_citations": sorted({tag(r[1], r[2]) for r in refs}),
             "expected_route": route or {"vehicle_research": "rag", "warranty_policy": "rag",
                                         "inventory": "sql", "comparison": "agentic",
-                                        "reviews": "agentic"}.get(category, "out_of_scope"),
+                                        "reviews": "rag"}.get(category, "out_of_scope"),
             **extra, "draft_by": "generator", "reviewed_by": None}
 
 
@@ -355,12 +355,12 @@ def reviews(rows) -> list[dict]:
     allc = Counter(r["complaint_category"] for r in rows if r["complaint_category"] != "none")
     top3 = allc.most_common(3)
     out.append(item("reviews", "What are the most common complaints about the vehicles we sell?",
-                    "; ".join(f"{COMPLAINT_LABELS[c]} ({n})" for c, n in top3), [],
+                    "; ".join(f"{COMPLAINT_LABELS[c]} ({n})" for c, n in top3), [], route="agentic",
                     expected_facts={"top_complaints": [c for c, _ in top3]}))
     avgs = {k: round(sum(int(r["rating"]) for r in rows if r["model_key"] == k) / 30, 2) for k in MODELS}
     best, worst = max(avgs, key=avgs.get), min(avgs, key=avgs.get)
     out.append(item("reviews", "Which model we sell has the best customer rating, and which has the worst?",
-                    f"Best: {name(best)} ({avgs[best]}); worst: {name(worst)} ({avgs[worst]}).", [],
+                    f"Best: {name(best)} ({avgs[best]}); worst: {name(worst)} ({avgs[worst]}).", [], route="agentic",
                     expected_facts={"best": best, "worst": worst}))
     ob = [r for r in rows if r["model_key"] == "subaru_outback"]
     share = sum(r["complaint_category"] == "infotainment" for r in ob)

@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     # Free local alternative: LLM_PROVIDER=ollama runs every role on an open model via Ollama.
     llm_provider: str = "anthropic"       # anthropic | ollama
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5:14b"     # routing, answers, agent
+    ollama_model: str = "llama3.1:8b"     # routing, answers, agent (qwen2.5:14b: stronger, slower)
     ollama_judge_model: str = ""          # eval judge; empty = same as ollama_model
     ollama_num_ctx: int = 16384           # Ollama's default window (2-4K) would cut off sources
 

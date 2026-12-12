@@ -32,3 +32,27 @@ def test_rows_carry_inventory_tags():
            "days_in_stock": 1, "exterior_color": "Red"}
     assert format_rows([row]).startswith("[Inventory: AC-1001]")
     assert format_rows([]) == "NO_MATCHING_VEHICLES"
+
+
+def test_filter_rejects_unknown_keys():
+    """A misspelled key must fail loudly, not silently widen the query."""
+    import pytest
+    from pydantic import ValidationError
+
+    from automind.sql.inventory import InventoryFilter
+
+    with pytest.raises(ValidationError):
+        InventoryFilter(body_type="SUV", max_price=30000)
+    assert InventoryFilter.model_json_schema()["additionalProperties"] is False
+
+
+def test_unused_numbers_catch_a_dropped_condition():
+    from automind.agents.graph import numbers_in, unused_numbers
+    from automind.sql.inventory import InventoryFilter
+
+    q = "SUVs under $30,000 with fewer than 40k miles from 2022"
+    assert numbers_in(q) == {30000, 40000, 2022}
+    assert numbers_in("top 3 cheapest") == set()
+    q = "Show 2023 or newer vehicles under $28,000."
+    assert unused_numbers(q, InventoryFilter(min_year=2023)) == {28000}
+    assert unused_numbers(q, InventoryFilter(min_year=2023, max_price=28000)) == set()
