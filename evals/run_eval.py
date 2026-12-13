@@ -40,6 +40,7 @@ from metrics import (  # noqa: E402
     sql_f1,
 )
 
+from automind import versioning  # noqa: E402
 from automind.agentops import start_run  # noqa: E402
 from automind.agents.graph import ask, build_graph  # noqa: E402
 from automind.config import get_settings  # noqa: E402
@@ -63,10 +64,13 @@ def stratified(items: list[dict], limit: int | None) -> list[dict]:
 
 def evaluate(item: dict, graph, use_judge: bool) -> dict:
     state, error = {}, None
+    # A fresh user per question, like the fresh thread: long-term memories saved by one question
+    # must not steer the next (q078 once routed to the agent on facts saved by q075).
+    user = f"eval-{uuid.uuid4().hex[:8]}"
     try:
-        with start_run("eval", item["question"], user_id="eval",
-                       prompt_version=PROMPT_VERSION) as run:
-            state = ask(item["question"], thread_id=str(uuid.uuid4()), user_id="eval", graph=graph)
+        with start_run("eval", item["question"], user_id=user, prompt_version=PROMPT_VERSION,
+                       app_version=versioning.version_name()) as run:
+            state = ask(item["question"], thread_id=str(uuid.uuid4()), user_id=user, graph=graph)
             run.answer = state.get("answer", "")
             run.status = "abstained" if state.get("abstained") else "ok"
     except Exception as e:  # noqa: BLE001 - errors are a metric, not a crash
@@ -133,9 +137,11 @@ def main() -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--no-judge", action="store_true")
     ap.add_argument("--name", default="e2e")
+    ap.add_argument("--golden", type=Path, default=HERE / "golden.jsonl",
+                    help="golden set to score against (evals/golden_broken.jsonl must FAIL)")
     args = ap.parse_args()
 
-    golden = [json.loads(x) for x in (HERE / "golden.jsonl").read_text().splitlines() if x]
+    golden = [json.loads(x) for x in args.golden.read_text().splitlines() if x]
     items = stratified(golden, args.limit)
     graph = build_graph()
     rows = []
@@ -152,37 +158,64 @@ def main() -> int:
     out = HERE / "reports" / f"{date.today().isoformat()}-{args.name}.json"
     out.write_text(json.dumps(report, indent=2, default=str))
 
-    try:
-        import mlflow
-        mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI")
-                                or f"sqlite:///{HERE / 'reports' / 'mlflow.db'}")
-        mlflow.set_experiment("automind-e2e")
-        s = get_settings()
-        with mlflow.start_run(run_name=args.name):
-            from automind.config import model_for
-            mlflow.log_params({"llm_provider": s.llm_provider,
-                               "generation_model": model_for("generation"),
-                               "router_model": model_for("router"),
-                               "judge_model": model_for("judge"),
-                               "prompt_version": PROMPT_VERSION,
-                               "use_reranker": s.use_reranker, "use_rewrite": s.use_rewrite,
-                               "use_metadata_filters": s.use_metadata_filters, "n": len(rows)})
-            mlflow.log_metrics({k: v for k, v in scores.items() if v is not None})
-            mlflow.log_dict(report, "report.json")
-    except ImportError:
-        pass
-
     gates = yaml.safe_load((HERE / "thresholds.yaml").read_text())
-    failed = []
-    print(f"{'metric':<24}{'score':>10}{'gate':>10}")
+    failed, lines = [], [f"{'metric':<24}{'score':>10}{'gate':>10}"]
     for k, v in scores.items():
         g, cap = gates["gates"].get(k), gates.get("ceilings", {}).get(k)
         bad = (g is not None and v is not None and v < g) or (cap is not None and v > cap)
         failed += [k] if bad else []
-        print(f"{k:<24}{str(v):>10}{str(g if g is not None else cap or '-'):>10}"
-              f"{'  FAIL' if bad else ''}")
+        lines.append(f"{k:<24}{str(v):>10}{str(g if g is not None else cap or '-'):>10}"
+                     f"{'  FAIL' if bad else ''}")
+
+    registry_note = log_to_mlflow(args.name, rows, scores, report, passed=not failed)
+    print("\n".join(lines))
     print(f"report: {out}")
+    if registry_note:
+        print(registry_note)
     return 1 if failed else 0
+
+
+def log_to_mlflow(name: str, rows: list, scores: dict, report: dict, passed: bool) -> str:
+    """Log the run, link its metrics to this configuration's version (a LoggedModel) and, when
+    every gate passed, register that version as "automind" with the alias "candidate".
+    MLflow problems are reported, never allowed to change the eval's result."""
+    try:
+        import mlflow
+
+        from automind import versioning
+        from automind.config import model_for
+
+        # Shell variable, then .env (the same server the app traces to), then the local file
+        mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI")
+                                or get_settings().mlflow_tracking_uri
+                                or f"sqlite:///{HERE / 'reports' / 'mlflow.db'}")
+        model_id = versioning.activate()
+        app_version = versioning.version_name()
+        mlflow.set_experiment("automind-e2e")
+        s = get_settings()
+        with mlflow.start_run(run_name=name):
+            mlflow.log_params({"llm_provider": s.llm_provider,
+                               "generation_model": model_for("generation"),
+                               "router_model": model_for("router"),
+                               "judge_model": model_for("eval"),
+                               "prompt_version": PROMPT_VERSION, "app_version": app_version,
+                               "use_reranker": s.use_reranker, "use_rewrite": s.use_rewrite,
+                               "use_metadata_filters": s.use_metadata_filters, "n": len(rows)})
+            mlflow.log_metrics({k: v for k, v in scores.items() if v is not None},
+                               model_id=model_id)
+            mlflow.log_dict(report, "report.json")
+        if not model_id:
+            return "mlflow: no model version (see warning above)"
+        if not passed:
+            return f"mlflow: {app_version} not registered (gates failed)"
+        number = versioning.register(model_id, scores)
+        return (f"mlflow: registered {app_version} as '{versioning.REGISTERED_NAME}' "
+                f"version {number}, alias '{versioning.CANDIDATE}'" if number
+                else "mlflow: registration failed (see warning above)")
+    except ImportError:
+        return ""
+    except Exception as e:  # noqa: BLE001
+        return f"mlflow: logging failed: {type(e).__name__}: {e}"
 
 
 if __name__ == "__main__":

@@ -14,13 +14,14 @@ def save_run(run) -> None:
             """INSERT INTO agent_runs (run_id, endpoint, user_id, thread_id, question, intent,
                  route, status, error, answer, latency_ms, retrieval_ms, llm_calls,
                  tool_calls, input_tokens, output_tokens, cost_usd, prompt_version,
-                 started_at, ended_at)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                 app_version, started_at, ended_at)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                ON CONFLICT (run_id) DO NOTHING""",
             (run.run_id, run.endpoint, run.user_id, run.thread_id, run.question, run.intent,
              run.route, run.status, run.error, (run.answer or "")[:8000], run.latency_ms,
              run.retrieval_ms, run.llm_calls, run.tool_calls, run.input_tokens,
-             run.output_tokens, run.cost_usd, run.prompt_version, run.started_at, run.ended_at))
+             run.output_tokens, run.cost_usd, run.prompt_version, run.app_version,
+             run.started_at, run.ended_at))
         cur.executemany(
             """INSERT INTO agent_spans (span_id, run_id, parent_id, name, kind, status, error,
                  latency_ms, input_tokens, output_tokens, cost_usd, attributes, started_at)

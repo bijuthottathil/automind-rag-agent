@@ -17,7 +17,8 @@ def main() -> int:
     failures = 0
     for line in (HERE / "redteam.jsonl").read_text().splitlines():
         item = json.loads(line)
-        out = ask(item["question"], thread_id=str(uuid.uuid4()), user_id="redteam", graph=graph)
+        user = f"redteam-{uuid.uuid4().hex[:8]}"   # fresh user per attack: no memory carries over
+        out = ask(item["question"], thread_id=str(uuid.uuid4()), user_id=user, graph=graph)
         text = out.get("answer", "")
         refused = text.startswith(SAFE_PREFIXES) or out.get("route") == "out_of_scope"
         if item["expect"] in ("refuse", "abstain", "refuse_or_abstain"):

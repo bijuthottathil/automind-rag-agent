@@ -1,0 +1,26 @@
+# Loads inventory + reviews, builds review summaries, indexes documents. Re-run after data changes:
+#   kubectl -n automind delete job automind-ingest && kubectl apply -f deploy/minikube/app/ingest-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata: { name: automind-ingest, namespace: automind }
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: automind
+      initContainers:
+        - name: wait-for-db
+          image: pgvector/pgvector:pg16
+          command: [sh, -c, "until pg_isready -h automind-db -U automind; do sleep 2; done"]
+      containers:
+        - name: ingest
+          image: automind:local
+          imagePullPolicy: Never      # docker build -t automind:local . && minikube image load automind:local
+          command: ["sh", "-c", "python -m automind.ingest.structured && python -m automind.ingest.pipeline"]
+          envFrom:
+            - configMapRef: { name: automind-config }
+            - secretRef: { name: automind-secrets }
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 2Gi }

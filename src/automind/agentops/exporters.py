@@ -70,6 +70,9 @@ def init_auto_instrumentation() -> list[str]:
             mlflow.set_experiment(s.mlflow_experiment)
             mlflow.langchain.autolog()
             enabled.append("mlflow")
+            from automind import versioning
+            if versioning.activate():   # live traces link to this configuration's version
+                enabled.append(f"mlflow-model:{versioning.version_name()}")
         except Exception as e:  # noqa: BLE001
             log.warning("mlflow tracing init failed: %s", e)
     return enabled

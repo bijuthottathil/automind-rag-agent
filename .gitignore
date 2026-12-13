@@ -8,6 +8,7 @@ data/raw/*
 .mypy_cache/
 mlruns/
 evals/reports/mlflow.db
+evals/reports/mlartifacts/
 evals/reports/*-e2e.json
 deploy/k8s/secret.yaml
 evals/reports/progress.json

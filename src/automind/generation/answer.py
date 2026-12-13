@@ -68,7 +68,7 @@ def stream_answer(question: str, hits: list[Hit]) -> Iterator[str]:
     s = get_settings()
     hits = prepare_hits(hits)
     user = f"{format_sources(hits)}\n\nQuestion: {question}"
-    if s.llm_provider == "ollama":
+    if s.llm_provider != "anthropic":
         yield from _stream_langchain(user, len(hits))
         return
     kwargs = dict(model=s.generation_model, max_tokens=4096, system=SYSTEM,
@@ -90,7 +90,7 @@ def stream_answer(question: str, hits: list[Hit]) -> Iterator[str]:
 
 
 def _stream_langchain(user: str, n_sources: int) -> Iterator[str]:
-    """Same prompt through the LangChain chat model (local Ollama). Usage is recorded by the
+    """Same prompt through the LangChain chat model (OpenAI or Ollama). Usage is recorded by the
     model's callback when the stream ends."""
     from automind.agents.llm import chat
     from automind.config import model_for

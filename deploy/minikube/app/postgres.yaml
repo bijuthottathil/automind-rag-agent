@@ -1,0 +1,45 @@
+# Postgres + pgvector for AutoMind on minikube (RDS on EKS). The schema ConfigMap is created from
+# db/schema.sql (see README) and runs only when the volume is first initialised.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: automind-db, namespace: automind }
+spec:
+  serviceName: automind-db
+  replicas: 1
+  selector: { matchLabels: { app: automind-db } }
+  template:
+    metadata: { labels: { app: automind-db } }
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          env:
+            - { name: POSTGRES_USER, value: automind }
+            - { name: POSTGRES_PASSWORD, value: automind }   # local only
+            - { name: POSTGRES_DB, value: automind }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "automind"] }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: schema, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: schema
+          configMap: { name: automind-schema }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 5Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: automind-db, namespace: automind }
+spec:
+  selector: { app: automind-db }
+  ports: [{ port: 5432 }]

@@ -27,7 +27,8 @@ from automind.config import get_settings  # noqa: E402
 
 def run_case(graph, item: dict) -> tuple[dict, LLMTestCase]:
     route, tools, evidence, answer = "", [], [], ""
-    for update in graph.stream({"messages": [HumanMessage(item["question"])], "user_id": "eval"},
+    user = f"eval-{uuid.uuid4().hex[:8]}"   # fresh user per case: no memory carries over
+    for update in graph.stream({"messages": [HumanMessage(item["question"])], "user_id": user},
                                {"configurable": {"thread_id": str(uuid.uuid4())},
                                 "recursion_limit": 40}, stream_mode="updates"):
         for _, delta in update.items():

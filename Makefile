@@ -1,11 +1,11 @@
 STEP ?= 1
 
-.PHONY: baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-full agent-eval redteam lab
+.PHONY: baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-broken suspects eval-full agent-eval redteam lab release version
 
 PY ?= python
 
 install:
-	pip install -e ".[ml,ui,eval,ops,dev]"
+	pip install -e ".[ml,ui,eval,ops,openai,dev]"
 
 data:              ## regenerate the synthetic dealership dataset (fixed seed)
 	$(PY) scripts/make_synthetic_data.py
@@ -27,6 +27,13 @@ ingest: load       ## document pipeline: section chunks (public) + naive chunks 
 	psql "$$DATABASE_URL" -c "CREATE SCHEMA IF NOT EXISTS naive"
 	PGOPTIONS="-c search_path=naive,public" psql "$$DATABASE_URL" -q -f db/schema.sql
 	DB_SCHEMA=naive CHUNK_STRATEGY=fixed $(PY) -m automind.ingest.pipeline
+
+release:           ## name the current configuration: make release VERSION=2 -> automind-Version2
+	@test -n "$(VERSION)" || (echo "usage: make release VERSION=2" && exit 1)
+	$(PY) -m automind.versioning release $(VERSION)
+
+version:           ## show the running configuration's name (automind-VersionN or -dev-<hash>)
+	$(PY) -m automind.versioning
 
 api:
 	uvicorn automind.api.main:app --reload
@@ -60,6 +67,12 @@ eval-local:        ## end-to-end eval on a free local model (Ollama), no API key
 
 eval:              ## end-to-end PR gate on a stratified 30-question sample
 	$(PY) evals/run_eval.py --limit 30
+
+eval-broken:       ## negative test: wrong ground truth in 13 sampled questions, gates must FAIL
+	$(PY) evals/run_eval.py --limit 30 --golden evals/golden_broken.jsonl --name e2e-broken
+
+suspects:          ## questions that missed a check in the latest eval, golden-vs-app blame
+	$(PY) evals/suspects.py $(or $(REPORT),latest) $(GOLDEN)
 
 eval-full:         ## full golden set + query-rewrite rung
 	$(PY) evals/run_eval.py && $(PY) evals/retrieval_ladder.py --with-llm --router

@@ -8,7 +8,7 @@ from automind.prompt_registry import system
 
 def rewrite_query(question: str) -> str:
     s = get_settings()
-    if s.llm_provider == "ollama":
+    if s.llm_provider != "anthropic":
         from automind.agents.llm import chat
         from automind.config import model_for
 

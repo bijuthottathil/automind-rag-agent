@@ -93,5 +93,5 @@ jobs:
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
       - run: |
-          docker build -t ${{ steps.ecr.outputs.registry }}/automind:${{ github.sha }} .
+          docker build --build-arg GIT_SHA=${{ github.sha }} -t ${{ steps.ecr.outputs.registry }}/automind:${{ github.sha }} .
           docker push ${{ steps.ecr.outputs.registry }}/automind:${{ github.sha }}

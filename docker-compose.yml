@@ -8,6 +8,16 @@ services:
       - ./db/schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U automind"], interval: 5s, retries: 10 }
 
+  # MLflow backend store (runs, traces, model registry). The tracking server runs on the Mac:
+  # scripts/mlflow_local.sh. `docker compose up -d mlflow-db`
+  mlflow-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: mlflow, POSTGRES_PASSWORD: mlflow-dev-only, POSTGRES_DB: mlflow }
+    ports: ["5434:5432"]
+    volumes: [mlflow-pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U mlflow"], interval: 5s, retries: 10 }
+    restart: unless-stopped
+
   # One-shot: load inventory + reviews, build review summaries, ingest documents
   ingest:
     build: .
@@ -69,3 +79,4 @@ services:
 volumes:
   pgdata:
   mlflow:
+  mlflow-pgdata:

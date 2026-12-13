@@ -123,9 +123,13 @@ CREATE TABLE IF NOT EXISTS agent_runs (
     output_tokens       INT NOT NULL DEFAULT 0,
     cost_usd            NUMERIC(12, 6) NOT NULL DEFAULT 0,
     prompt_version      TEXT,
+    app_version         TEXT,                    -- MLflow LoggedModel name, e.g. automind-1a2b3c4d
     started_at          TIMESTAMPTZ NOT NULL,
     ended_at            TIMESTAMPTZ NOT NULL
 );
+-- Databases created before app versions existed
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS app_version TEXT;
+
 CREATE INDEX IF NOT EXISTS agent_runs_time_idx ON agent_runs (started_at DESC);
 CREATE INDEX IF NOT EXISTS agent_runs_status_idx ON agent_runs (status, started_at DESC);
 

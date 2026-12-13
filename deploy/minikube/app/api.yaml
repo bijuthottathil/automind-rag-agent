@@ -1,0 +1,47 @@
+# AutoMind API sized for a 6 GiB minikube node: 1 replica, 1 uvicorn worker (each worker loads its
+# own embedder + cross-encoder), HPA 1-2. deploy/k8s/api.yaml is the EKS shape.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: automind-api, namespace: automind, labels: { app: automind-api } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: automind-api } }
+  template:
+    metadata:
+      labels: { app: automind-api }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
+    spec:
+      serviceAccountName: automind
+      containers:
+        - name: api
+          image: automind:local
+          imagePullPolicy: Never
+          command: ["uvicorn", "automind.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: automind-config }
+            - secretRef: { name: automind-secrets }
+          resources:
+            requests: { cpu: 500m, memory: 1536Mi }
+            limits: { cpu: "2", memory: 3Gi }
+          startupProbe: { httpGet: { path: /healthz, port: 8000 }, periodSeconds: 5, failureThreshold: 60 }
+          readinessProbe: { httpGet: { path: /readyz, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: 8000 }, periodSeconds: 20 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: automind-api, namespace: automind, labels: { app: automind-api } }
+spec:
+  selector: { app: automind-api }
+  ports: [{ name: http, port: 80, targetPort: 8000 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: automind-api, namespace: automind }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: automind-api }
+  minReplicas: 1
+  maxReplicas: 2
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 65 } }

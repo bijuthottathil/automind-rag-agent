@@ -21,6 +21,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
+from automind import versioning
 from automind.agentops import start_run
 from automind.agentops import store as trace_store
 from automind.agentops.exporters import init_auto_instrumentation
@@ -109,7 +110,8 @@ def _ask_work(req: AskRequest):
         from automind.retrieval.hybrid import Filters
         from automind.retrieval.pipeline import filters_for, retrieve
 
-        with start_run("ask", req.question, prompt_version=PROMPT_VERSION) as run:
+        with start_run("ask", req.question, prompt_version=PROMPT_VERSION,
+                       app_version=versioning.version_name()) as run:
             run.route = "rag"
             f = Filters(doc_types=req.doc_types) if req.doc_types else filters_for(req.question)
             query, hits = retrieve(req.question, f)
@@ -138,7 +140,7 @@ def _run_agent(req: AgentRequest, emit: Callable[[dict], None] | None = None) ->
     thread_id = req.thread_id or str(uuid.uuid4())
     final: dict = {}
     with start_run("agent", req.question, user_id=req.user_id, thread_id=thread_id,
-                   prompt_version=PROMPT_VERSION) as run:
+                   prompt_version=PROMPT_VERSION, app_version=versioning.version_name()) as run:
         if emit:
             emit({"event": "meta", "data": json.dumps({"run_id": run.run_id,
                                                        "thread_id": thread_id})})

@@ -68,6 +68,7 @@ class Run:
     error: str | None = None
     answer: str | None = None
     prompt_version: str | None = None
+    app_version: str | None = None            # versioning.version_name(): the configuration
     latency_ms: float = 0.0
     llm_calls: int = 0
     tool_calls: int = 0
@@ -100,6 +101,7 @@ class Run:
     def summary(self) -> dict[str, Any]:
         return {"run_id": self.run_id, "endpoint": self.endpoint, "intent": self.intent,
                 "route": self.route, "status": self.status, "error": self.error,
+                "app_version": self.app_version,
                 "latency_ms": round(self.latency_ms, 1),
                 "retrieval_ms": round(self.retrieval_ms, 1), "llm_calls": self.llm_calls,
                 "tool_calls": self.tool_calls, "input_tokens": self.input_tokens,

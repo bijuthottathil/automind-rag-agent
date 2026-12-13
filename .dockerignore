@@ -1,0 +1,24 @@
+# Keep secrets, local envs and run output out of the build context
+.env
+.env.*
+!.env.example
+.venv
+venv
+.git
+.github
+.claude
+.agents
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+mlruns
+evals/reports
+.cache
+deploy
+docs
+labs
+tests
+*.log
+.DS_Store

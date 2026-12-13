@@ -1,4 +1,5 @@
-"""Claude-as-judge for generation metrics: faithfulness, answer relevancy, answer correctness."""
+"""LLM-as-judge for generation metrics: faithfulness, answer relevancy, answer correctness.
+Runs on the "eval" role: EVAL_PROVIDER / EVAL_MODEL if set, else the app's judge model."""
 from pydantic import BaseModel, Field
 
 from automind.agents.llm import structured
@@ -14,7 +15,7 @@ class Scores(BaseModel):
 
 def judge(question: str, answer: str, contexts: list[str], reference: str) -> Scores:
     ctx = "\n\n".join(f"<context>{c}</context>" for c in contexts[:10]) or "(none)"
-    return structured("judge", Scores).invoke([
+    return structured("eval", Scores).invoke([
         ("system", system("judge") + "\n- answer_correctness: agreement with the reference answer "
                                      "on the facts that matter (numbers, coverage, yes/no)."),
         ("user", f"Question: {question}\n\nRetrieved context:\n{ctx}\n\n"

@@ -1,0 +1,71 @@
+# MLflow tracking server. Proxies artifacts (--serve-artifacts), so clients need no storage
+# credentials. On EKS: --artifacts-destination s3://<bucket>/mlflow, 2+ replicas, auth in front.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mlflow-artifacts
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+spec:
+  selector: { app: mlflow }
+  ports: [{ port: 5000, targetPort: 5000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+spec:
+  replicas: 1                     # one writer runs the schema migrations on first start
+  strategy: { type: Recreate }    # the artifacts volume is ReadWriteOnce
+  selector:
+    matchLabels: { app: mlflow }
+  template:
+    metadata:
+      labels: { app: mlflow }
+    spec:
+      securityContext: { runAsUser: 1000, runAsNonRoot: true, fsGroup: 1000 }
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: [sh, -c, "until pg_isready -h postgres -U mlflow; do sleep 2; done"]
+      containers:
+        - name: mlflow
+          image: automind-mlflow:3.18.1
+          imagePullPolicy: Never      # built into minikube with `minikube image build`
+          env:
+            # MLflow 3.x runs a huey job runner by default, sized to the host's CPUs (not the pod's
+            # limit): ~250 processes and 2 GiB on a 14-core Mac, OOMKilled. AutoMind doesn't use it.
+            - { name: MLFLOW_SERVER_ENABLE_JOB_EXECUTION, value: "false" }
+            - name: PG_USER
+              valueFrom: { secretKeyRef: { name: mlflow-db, key: user } }
+            - name: PG_PASSWORD
+              valueFrom: { secretKeyRef: { name: mlflow-db, key: password } }
+          command: [sh, -c]
+          args:
+            - >-
+              exec mlflow server --host 0.0.0.0 --port 5000 --workers 2
+              --backend-store-uri "postgresql+psycopg2://${PG_USER}:${PG_PASSWORD}@postgres:5432/mlflow"
+              --serve-artifacts --artifacts-destination /mlartifacts
+              --allowed-hosts "localhost,localhost:*,127.0.0.1:*,mlflow,mlflow:*,mlflow.mlflow*,10.*,172.*,192.168.*"
+          ports: [{ containerPort: 5000 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 5000 }
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { memory: 2Gi }
+          volumeMounts: [{ name: artifacts, mountPath: /mlartifacts }]
+      volumes:
+        - name: artifacts
+          persistentVolumeClaim: { claimName: mlflow-artifacts }
