@@ -31,6 +31,8 @@ from automind.sql import inventory as inv
 MAX_REVISIONS = 2
 ROUTER_PROMPT = "v2"
 SQL_FILTER_PROMPT = "v2"
+INVENTORY_ANSWER_PROMPT = "v2"   # v2: claims in the question are not facts; no actions
+ANALYST_PROMPT = "v2"            # v2: same two rules for the agentic answer
 TAG_RX = re.compile(r"\[(?:[^\[\]]+? § [^\[\]]+|[^\[\]]+?, pp?\. [\d\-]+|Inventory: AC-\d{4}"
                     r"|Inventory stats: [a-z_]+|Review stats: [a-z0-9_]+|Calculator: [a-z_]+)\]")
 OUT_OF_SCOPE = ("Not covered by the sources. I can answer questions about AutoCorp's vehicles, "
@@ -69,7 +71,7 @@ def load_context(state: AgentState) -> AgentState:
 
 
 def router(state: AgentState) -> AgentState:
-    if looks_like_injection(state["question"]):
+    if looks_like_injection(state["question"], deep=True):
         intent, complex_ = "out_of_scope", False
     else:
         r = structured("router", Route).invoke(
@@ -150,7 +152,7 @@ def sql(state: AgentState) -> AgentState:
         text = f"No vehicles in stock match those filters ({applied})."
     else:
         text = chat("generation").invoke(
-            [("system", system("inventory_answer")),
+            [("system", system("inventory_answer", INVENTORY_ANSWER_PROMPT)),
              ("user", f"Question: {state['question']}\n\nFilters applied: {applied}\n\n"
                       f"Rows:\n{inv.format_rows(rows)}")]).content
     ids = [r["stock_id"] for r in rows]
@@ -181,7 +183,7 @@ def analyst(state: AgentState) -> AgentState:
     findings = "\n\n".join(f"## Task: {f['task']}\n{f['notes']}" for f in state["findings"])
     fb = f"\n\nVerifier feedback to fix:\n{state['feedback']}" if state.get("feedback") else ""
     draft = chat("generation").invoke(
-        [("system", system("analyst")),
+        [("system", system("analyst", ANALYST_PROMPT)),
          ("user", f"Question: {state['question']}\n\nFindings:\n{findings}{fb}")]).content
     return {"draft": draft, "attempts": state.get("attempts", 0) + 1}
 
@@ -221,7 +223,18 @@ def finalize(state: AgentState) -> AgentState:
             "citations": sorted(set(TAG_RX.findall(text))), "contexts": evidence}
 
 
+def should_remember(state: AgentState) -> bool:
+    """Learn only from questions the app actually served. A refused, out-of-scope or abstained
+    question is exactly where an attacker plants a false "fact" (memory poisoning), and the
+    question itself must not look like an injection."""
+    if state.get("route") in ("out_of_scope", "guardrail") or state.get("abstained"):
+        return False
+    return not looks_like_injection(state.get("question", ""), deep=True)
+
+
 def save_memory(state: AgentState) -> AgentState:
+    if not should_remember(state):
+        return {}
     try:
         memory.remember(state.get("user_id", "anon"), state["question"])
     except Exception:  # noqa: BLE001

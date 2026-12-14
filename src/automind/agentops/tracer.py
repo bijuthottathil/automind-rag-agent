@@ -89,8 +89,9 @@ class Run:
             if s.kind == "tool":
                 self.tool_calls += 1
 
-    def add_usage(self, model: str, input_tokens: int, output_tokens: int) -> float:
-        cost = cost_usd(model, input_tokens, output_tokens)
+    def add_usage(self, model: str, input_tokens: int, output_tokens: int, cache_read: int = 0,
+                  cache_write: int = 0) -> float:
+        cost = cost_usd(model, input_tokens, output_tokens, cache_read, cache_write)
         with self._lock:
             self.llm_calls += 1
             self.input_tokens += input_tokens
@@ -179,14 +180,21 @@ def traced(name: str | None = None, kind: str = "node") -> Callable:
     return deco
 
 
-def record_llm(model: str, input_tokens: int, output_tokens: int) -> None:
-    """Attribute one model call's tokens and cost to the current span and run."""
+def record_llm(model: str, input_tokens: int, output_tokens: int, cache_read: int = 0,
+               cache_write: int = 0) -> None:
+    """Attribute one model call's tokens and cost to the current span and run. input_tokens is
+    the whole prompt, cached parts included; cache_read / cache_write say how much of it."""
     from automind.agentops import metrics
 
     input_tokens, output_tokens = int(input_tokens or 0), int(output_tokens or 0)
+    cache_read, cache_write = int(cache_read or 0), int(cache_write or 0)
     run, s = _run.get(), _span.get()
-    cost = run.add_usage(model, input_tokens, output_tokens) if run else cost_usd(
-        model, input_tokens, output_tokens)
+    cost = run.add_usage(model, input_tokens, output_tokens, cache_read, cache_write) if run \
+        else cost_usd(model, input_tokens, output_tokens, cache_read, cache_write)
+    if cache_read:
+        metrics.TOKENS.labels(model, "cache_read").inc(cache_read)
+    if cache_write:
+        metrics.TOKENS.labels(model, "cache_write").inc(cache_write)
     if s:
         s.input_tokens += input_tokens
         s.output_tokens += output_tokens

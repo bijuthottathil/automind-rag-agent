@@ -43,6 +43,20 @@ kubectl apply -f deploy/minikube/app/api.yaml -f deploy/minikube/app/ui.yaml
 kubectl -n automind rollout status deploy/automind-api --timeout=10m
 ```
 
+With `AUTH_REQUIRED=true` (the ConfigMap's default) every question needs an AutoMind API key. Issue
+one for the UI and one per tester; keys live in the cluster's database:
+
+```bash
+kubectl -n automind create secret generic automind-ui-key \
+  --from-literal=key=$(kubectl -n automind exec deploy/automind-api -- python -m automind.auth create --user ui --role staff 2>/dev/null)
+kubectl -n automind rollout restart deploy/automind-ui
+kubectl -n automind exec deploy/automind-api -- python -m automind.auth create --user alice --role customer
+```
+
+An existing database gets new tables with `kubectl -n automind exec -i automind-db-0 -- psql -U automind
+-d automind < db/schema.sql` (idempotent), and parent sections with
+`kubectl -n automind exec deploy/automind-api -- python -m automind.ingest.pipeline` (no re-embedding).
+
 The secret's values win over the ConfigMap's for the same key (it is listed last in `envFrom`), so
 `.env` decides the LLM provider and models.
 

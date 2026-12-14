@@ -43,3 +43,34 @@ def test_interleave_balances_models():
     a = [h(1, 0.9), h(2, 0.8), h(3, 0.7)]
     b = [h(4, 0.2), h(5, 0.1)]
     assert [x.chunk_id for x in _interleave([a, b], 4)] == [1, 4, 2, 5]
+
+
+def test_expand_to_parents_swaps_text_and_collapses_siblings(monkeypatch):
+    from contextlib import contextmanager
+
+    from automind.retrieval import hybrid
+
+    class Conn:
+        def execute(self, sql, params):
+            class R:
+                def fetchall(self):
+                    return [(10, "whole report"), (20, "other report")]
+            return R()
+
+    @contextmanager
+    def fake_connection():
+        yield Conn()
+
+    monkeypatch.setattr(hybrid, "connection", fake_connection)
+    hits = [Hit(1, "s", "T", "inspection", "R > 2. Brakes", "§ 2. Brakes", "pads", 0.9,
+                {"section_id": 10}),
+            Hit(2, "s", "T", "inspection", "R > 3. Tires", "§ 3. Tires", "tread", 0.8,
+                {"section_id": 10}),
+            Hit(3, "f", "F", "spec", "Document", "§ Overview", "fixed chunk", 0.7,
+                {"section_id": None}),
+            Hit(4, "o", "O", "inspection", "O > 1", "§ 1", "x", 0.6, {"section_id": 20})]
+    out = hybrid.expand_to_parents(hits)
+    assert [h.chunk_id for h in out] == [1, 3, 4]          # sibling 2 collapsed into 1
+    assert out[0].text == "whole report" and out[0].locator == "§ 2. Brakes"
+    assert out[0].extra["chunk_text"] == "pads"
+    assert out[1].text == "fixed chunk"                     # no parent: unchanged

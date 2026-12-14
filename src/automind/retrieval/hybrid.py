@@ -1,7 +1,8 @@
 """Hybrid search over one Postgres: full-text (BM25-like) + pgvector, fused with RRF.
 Metadata filters (document type, model, stock number) narrow both searches."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from automind import access
 from automind.config import get_settings
 from automind.db import connection
 from automind.retrieval.embed import embed_query
@@ -16,14 +17,16 @@ class Filters:
 
     def params(self) -> dict:
         hidden = None if get_settings().use_review_summaries else ["review_summary"]
+        # "al": the caller's role permissions (automind.access); applied on every search
         return {"dt": self.doc_types or None, "mk": self.model_keys or None,
-                "sk": self.stock_ids or None, "ex": hidden}
+                "sk": self.stock_ids or None, "ex": hidden, "al": access.allowed_doc_types()}
 
 
 WHERE = """(%(dt)s::text[] IS NULL OR d.doc_type = ANY(%(dt)s))
        AND (%(mk)s::text[] IS NULL OR d.model_key = ANY(%(mk)s) OR d.model_key IS NULL)
        AND (%(sk)s::text[] IS NULL OR d.stock_id = ANY(%(sk)s))
-       AND (%(ex)s::text[] IS NULL OR d.doc_type <> ALL(%(ex)s))"""
+       AND (%(ex)s::text[] IS NULL OR d.doc_type <> ALL(%(ex)s))
+       AND (%(al)s::text[] IS NULL OR d.doc_type = ANY(%(al)s))"""
 
 
 @dataclass
@@ -70,10 +73,11 @@ def fetch_hits(ids_scores: list[tuple[int, float]]) -> list[Hit]:
         return []
     with connection() as conn:
         rows = conn.execute(
-            """SELECT c.id, d.source, d.title, d.doc_type, c.section_path, c.locator, c.text
+            """SELECT c.id, d.source, d.title, d.doc_type, c.section_path, c.locator, c.text,
+                      c.section_id
                FROM chunks c JOIN documents d ON d.id = c.document_id WHERE c.id = ANY(%s)""",
             ([i for i, _ in ids_scores],)).fetchall()
-    by_id = {r[0]: Hit(*r) for r in rows}
+    by_id = {r[0]: Hit(*r[:7], extra={"section_id": r[7]}) for r in rows}
     out = []
     for i, s in ids_scores:
         if i in by_id:
@@ -89,3 +93,26 @@ def hybrid_search(query: str, f: Filters | None = None) -> list[Hit]:
         return fetch_hits([(i, 1.0 / (s.rrf_k + r)) for r, i in enumerate(dense, start=1)])
     fused = rrf([keyword_search(query, s.bm25_k, f), dense], k=s.rrf_k)
     return fetch_hits(fused[: max(s.bm25_k, s.vector_k)])
+
+
+def expand_to_parents(hits: list[Hit]) -> list[Hit]:
+    """Small-to-big: replace each matched chunk's text with its parent's (the whole short document
+    or the top-level section). The chunk's score, section path and locator stay, so the citation
+    still points at the passage that matched. Hits that share a parent collapse into the
+    best-ranked one; chunks without a parent (fixed-size chunks) pass through unchanged."""
+    ids = list({h.extra.get("section_id") for h in hits} - {None})
+    if not ids:
+        return hits
+    with connection() as conn:
+        parents = dict(conn.execute("SELECT id, text FROM sections WHERE id = ANY(%s)",
+                                    (ids,)).fetchall())
+    out, seen = [], set()
+    for h in hits:
+        sid = h.extra.get("section_id")
+        if sid in parents:
+            if sid in seen:
+                continue
+            seen.add(sid)
+            h = replace(h, text=parents[sid], extra={**h.extra, "chunk_text": h.text})
+        out.append(h)
+    return out

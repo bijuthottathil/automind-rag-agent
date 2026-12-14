@@ -26,6 +26,20 @@ services:
     environment: { DATABASE_URL: "postgresql://automind:automind@db:5432/automind" }
     depends_on: { db: { condition: service_healthy } }
 
+  # Optional model gateway (deploy/litellm/config.yaml): failover across providers, retries,
+  # rate limits, one place for provider keys. `docker compose --profile gateway up -d litellm`
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    profiles: ["gateway"]
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-litellm-dev-only}
+      OPENAI_API_KEY_UPSTREAM: ${OPENAI_API_KEY_UPSTREAM:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes: ["./deploy/litellm/config.yaml:/app/config.yaml:ro"]
+    ports: ["4000:4000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
   api:
     build: .
     env_file: .env

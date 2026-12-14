@@ -14,7 +14,8 @@ experiments:
     why: LangChain-style defaults (k=4, character splitter, one embedding search)
     settings: {db_schema: naive, chunk_strategy: fixed, use_hybrid: false, rerank_top_n: 4,
                use_metadata_filters: false, use_review_summaries: false,
-               use_per_model_retrieval: false, use_reranker: false, use_rewrite: false}
+               use_per_model_retrieval: false, use_reranker: false, use_rewrite: false,
+               use_parent_context: false}
   - name: v1_hybrid_bm25
     description: Add Postgres full-text (BM25-like) search fused with RRF
     why: exact tokens (trim names, stock numbers, dollar amounts) that embeddings blur
@@ -40,7 +41,11 @@ experiments:
     why: fusion finds the right chunks but ranks them loosely; a cross-encoder reads query and chunk together
     settings: {use_reranker: true, rerank_top_n: 8}
     slow: true   # 568M-param cross-encoder: ~1 s/question on a GPU, 10+ s on a CI CPU
-  - name: v7_query_rewrite
+  - name: v7_parent_context
+    description: Parent-child retrieval - search small chunks, give the LLM each chunk's parent
+    why: an inspection or history chunk is one ~75-char line; the answer needs the whole report
+    settings: {use_parent_context: true}
+  - name: v8_query_rewrite
     description: Claude Haiku rewrites the question into a standalone search query
     why: follow-ups like "and its towing capacity?" need the earlier turn
     settings: {use_rewrite: true}

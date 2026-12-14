@@ -76,3 +76,33 @@ def init_auto_instrumentation() -> list[str]:
         except Exception as e:  # noqa: BLE001
             log.warning("mlflow tracing init failed: %s", e)
     return enabled
+
+
+def mlflow_cache_trace(*, endpoint: str, question: str, user_id: str, run_id: str, kind: str,
+                       similarity: float, cached_question: str, response: dict,
+                       latency_ms: float) -> None:
+    """Cache hits never run the agent, so LangChain autolog records nothing. Write one small
+    trace per hit so MLflow shows every request; the question is already PII-redacted."""
+    if "mlflow" not in init_auto_instrumentation():
+        return
+    try:
+        import time
+
+        import mlflow
+
+        # the trace spans the real lookup (it is written after the lookup returns)
+        end_ns = time.time_ns()
+        sp = mlflow.start_span_no_context(
+            name="answer_cache_hit", span_type="CHAIN",
+            start_time_ns=end_ns - int(latency_ms * 1e6),
+            inputs={"messages": [{"content": question, "type": "human"}], "user_id": user_id},
+            attributes={"cache.kind": kind, "cache.similarity": round(similarity, 4),
+                        "cache.cached_question": cached_question, "cache.endpoint": endpoint,
+                        "latency_ms": round(latency_ms, 1), "cost_usd": 0.0},
+            tags={"route": "cache", "cache": kind, "endpoint": endpoint,
+                  "automind.run_id": run_id},
+            metadata={"mlflow.trace.user": user_id})
+        sp.end(outputs={"answer": response.get("answer"), "route": "cache",
+                        "citations": response.get("citations", [])}, end_time_ns=end_ns)
+    except Exception as e:  # noqa: BLE001 - tracing must never fail a request
+        log.warning("mlflow cache trace failed: %s", e)

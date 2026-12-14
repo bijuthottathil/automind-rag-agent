@@ -13,9 +13,21 @@ CREATE TABLE IF NOT EXISTS documents (
     ingested_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Parent-child ("small-to-big"): chunks are what search matches, a section is what the LLM reads.
+-- A short document is one section; a long one is split by top-level heading (ingest/chunk.py).
+CREATE TABLE IF NOT EXISTS sections (
+    id            BIGSERIAL PRIMARY KEY,
+    document_id   BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    section_path  TEXT NOT NULL,
+    locator       TEXT NOT NULL,
+    text          TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sections_doc_idx ON sections (document_id);
+
 CREATE TABLE IF NOT EXISTS chunks (
     id            BIGSERIAL PRIMARY KEY,
     document_id   BIGINT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    section_id    BIGINT REFERENCES sections(id) ON DELETE SET NULL,  -- NULL for fixed chunks
     chunk_hash    TEXT NOT NULL,              -- re-embed only changed chunks
     section_path  TEXT NOT NULL,              -- "AutoCorp Used Vehicle Warranty Policy > 3. Powertrain coverage"
     locator       TEXT NOT NULL,              -- "§ 3. Powertrain coverage" or "p. 41" for PDFs
@@ -31,6 +43,9 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE INDEX IF NOT EXISTS chunks_tsv_idx ON chunks USING GIN (tsv);
 CREATE INDEX IF NOT EXISTS chunks_embedding_idx ON chunks USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX IF NOT EXISTS chunks_doc_idx ON chunks (document_id);
+-- Databases created before sections existed: add the link (ingest backfills it).
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS section_id BIGINT REFERENCES sections(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS chunks_section_idx ON chunks (section_id);
 CREATE INDEX IF NOT EXISTS documents_type_idx ON documents (doc_type, model_key);
 
 -- ---------- Structured: inventory and reviews for SQL ----------
@@ -149,3 +164,31 @@ CREATE TABLE IF NOT EXISTS agent_spans (
     started_at     TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS agent_spans_run_idx ON agent_spans (run_id);
+
+-- ---------- Access control: API keys (automind/auth.py) ----------
+-- Only a SHA-256 of each key is stored; the key itself is shown once, when it is created.
+CREATE TABLE IF NOT EXISTS api_keys (
+    key_hash    TEXT PRIMARY KEY,
+    user_id     TEXT NOT NULL,
+    role        TEXT NOT NULL,              -- admin | staff | customer (config.role_doc_types)
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    revoked_at  TIMESTAMPTZ
+);
+
+-- ---------- Answer cache: exact and semantic (automind/cache.py) ----------
+-- scope = app version + endpoint + role, so a new prompt/config or a different role never
+-- reuses an answer. Ingest clears the table when any document changes.
+CREATE TABLE IF NOT EXISTS answer_cache (
+    id          BIGSERIAL PRIMARY KEY,
+    cache_key   TEXT NOT NULL UNIQUE,       -- sha256(scope + normalized question)
+    scope       TEXT NOT NULL,
+    question    TEXT NOT NULL,
+    entities    TEXT[] NOT NULL,            -- models, stock numbers, numbers: must match exactly
+    embedding   vector(384),
+    response    JSONB NOT NULL,
+    hits        INT NOT NULL DEFAULT 0,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS answer_cache_embedding_idx ON answer_cache
+    USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS answer_cache_scope_idx ON answer_cache (scope, created_at);

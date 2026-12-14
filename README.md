@@ -104,7 +104,7 @@ The original project's 17 topic areas, and where each one lives now:
 | 6 | Memory | thread checkpointer, rolling summary, long-term user facts in pgvector (`agents/memory.py`) |
 | 7 | Planning / ReAct | planner node; ReAct researchers (`agents/researcher.py`) |
 | 8 | Multi-agent | parallel researchers, analyst, verifier with up to 2 revisions |
-| 9 | MCP | `mcp_server.py`: search, inventory, review stats and calculators over stdio or streamable HTTP |
+| 9 | MCP | `mcp_server.py`: search, inventory, review stats and calculators over stdio or streamable HTTP; HTTP takes the same API keys as bearer tokens and every tool applies the caller's document permissions |
 | 10 | RAG / agentic RAG | `retrieval/pipeline.py`; agentic RAG via researchers calling `search_documents` |
 | 11 | Vector DB / hybrid search | pgvector HNSW + Postgres full-text, RRF, metadata filters (ADR 001) |
 | 12 | Reranking | `bge-reranker-v2-m3` cross-encoder, score floor for abstention (ADR 002) |

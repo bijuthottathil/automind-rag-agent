@@ -2,7 +2,7 @@
 from automind.agentops import span
 from automind.aliases import models_in, stocks_in
 from automind.config import get_settings
-from automind.retrieval.hybrid import Filters, Hit, hybrid_search
+from automind.retrieval.hybrid import Filters, Hit, expand_to_parents, hybrid_search
 from automind.retrieval.rerank import rerank
 from automind.retrieval.rewrite import rewrite_query
 
@@ -59,6 +59,9 @@ def retrieve(question: str, f: Filters | None = None) -> tuple[str, list[Hit]]:
                          for lst in lists]
         hits = _interleave(lists, max(s.rerank_top_n, quota * len(lists)) if len(lists) > 1
                            else s.rerank_top_n)
+        if s.use_parent_context:
+            with span("expand_to_parents", kind="retrieval", chunks=len(hits)):
+                hits = expand_to_parents(hits)
         sp.set(query=query, filters=f.params(), per_model=models, hits=len(hits),
                top_score=round(max((h.score for h in hits), default=0), 3) if hits else None)
     return query, hits

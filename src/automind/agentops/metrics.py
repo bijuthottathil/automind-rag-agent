@@ -50,3 +50,9 @@ def observe_llm(model: str, input_tokens: int, output_tokens: int, cost: float) 
     TOKENS.labels(model, "input").inc(input_tokens)
     TOKENS.labels(model, "output").inc(output_tokens)
     COST.labels(model).inc(cost)
+
+# Guardrails and caching (api/main.py)
+GUARDRAIL = Counter("automind_guardrail_total", "Guardrail findings and blocks",
+                    ["stage", "reason"])          # stage: input | output
+CACHE = Counter("automind_answer_cache_total", "Answer cache lookups",
+                ["endpoint", "result"])           # result: exact | semantic | miss | skip

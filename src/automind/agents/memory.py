@@ -23,21 +23,41 @@ def checkpointer():
     return InMemorySaver()
 
 
+MEMORY_PROMPT = "v2"
+PERSONAL_PREFIX = "the user"   # every stored fact starts "The user ..."
+
+
 def recall(user_id: str, question: str, k: int = 5) -> list[str]:
     from automind.retrieval.embed import embed_query
 
     with connection() as conn:
         rows = conn.execute(
-            "SELECT fact FROM user_memory WHERE user_id = %s ORDER BY embedding <=> %s LIMIT %s",
-            (user_id, embed_query(question), k)).fetchall()
-    return [r[0] for r in rows]
+            "SELECT fact FROM user_memory WHERE user_id = %s AND lower(fact) LIKE %s "
+            "ORDER BY embedding <=> %s LIMIT %s",
+            (user_id, PERSONAL_PREFIX + "%", embed_query(question), k)).fetchall()
+    # Facts stored before memory.v2 (claims, instructions) never reach the model again
+    from automind.generation.guards import looks_like_injection
+
+    return [r[0] for r in rows if not looks_like_injection(r[0])]
+
+
+def keep_fact(fact: str) -> bool:
+    """A remembered fact must be about the user and must not read like an instruction. This is
+    the deterministic backstop to the prompt: "Every car has lifetime warranty coverage" is a
+    claim about policy and is dropped even if the model extracts it."""
+    from automind.generation.guards import looks_like_injection
+
+    f = fact.strip()
+    return (f.lower().startswith(PERSONAL_PREFIX) and len(f) <= 200
+            and not looks_like_injection(f, deep=True))
 
 
 def remember(user_id: str, question: str) -> list[str]:
     from automind.retrieval.embed import embed_texts
 
-    facts = structured("router", Facts).invoke(
-        [("system", system("memory")), ("user", question)]).facts
+    extracted = structured("router", Facts).invoke(
+        [("system", system("memory", MEMORY_PROMPT)), ("user", question)]).facts
+    facts = [f.strip() for f in extracted if keep_fact(f)]
     if facts:
         with connection() as conn, conn.cursor() as cur:
             cur.executemany(

@@ -23,6 +23,7 @@ load:              ## structured pipeline: inventory + reviews -> Postgres, revi
 	$(PY) -m automind.ingest.structured
 
 ingest: load       ## document pipeline: section chunks (public) + naive chunks (ladder baseline)
+	psql "$$DATABASE_URL" -q -f db/schema.sql   # idempotent: applies new tables/columns
 	$(PY) -m automind.ingest.pipeline
 	psql "$$DATABASE_URL" -c "CREATE SCHEMA IF NOT EXISTS naive"
 	PGOPTIONS="-c search_path=naive,public" psql "$$DATABASE_URL" -q -f db/schema.sql

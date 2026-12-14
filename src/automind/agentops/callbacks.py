@@ -19,4 +19,10 @@ class UsageCallback(BaseCallbackHandler):
                 if usage:
                     model = (getattr(msg, "response_metadata", {}) or {}).get("model_name",
                                                                               self.model)
-                    record_llm(model, usage.get("input_tokens", 0), usage.get("output_tokens", 0))
+                    # LangChain's input_tokens already includes cached tokens (both providers)
+                    d = usage.get("input_token_details") or {}
+                    write = (d.get("cache_creation") or 0) + (d.get("ephemeral_5m_input_tokens")
+                                                              or 0) + (
+                        d.get("ephemeral_1h_input_tokens") or 0)
+                    record_llm(model, usage.get("input_tokens", 0), usage.get("output_tokens", 0),
+                               cache_read=d.get("cache_read") or 0, cache_write=write)

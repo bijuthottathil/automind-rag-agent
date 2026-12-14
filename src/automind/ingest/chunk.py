@@ -64,6 +64,61 @@ def chunk_elements(elements: list[Element], max_chars: int = 1500) -> list[Chunk
     return chunks
 
 
+@dataclass
+class Parent:
+    """What the LLM reads when any of its children is retrieved (small-to-big)."""
+    section_path: str
+    locator: str
+    text: str
+    children: list[int]   # indexes into the chunk list
+
+
+def _render(chunks: list[Chunk], idx: list[int]) -> str:
+    """Children's text in order, with a heading line whenever the section changes, so the parent
+    reads like the original document."""
+    out, last = [], None
+    for i in idx:
+        c = chunks[i]
+        if c.section_path != last:
+            out.append(f"## {c.section_path.split(' > ')[-1]}")
+            last = c.section_path
+        out.append(c.text)
+    return "\n".join(out)
+
+
+def build_parents(chunks: list[Chunk], max_chars: int = 2500) -> list[Parent]:
+    """Group chunks into parents. A document that fits in max_chars is one parent (an inspection
+    report, a spec sheet). A longer one is grouped by top-level section, and a section larger than
+    max_chars is split into consecutive runs, so no parent grows without bound."""
+    if not chunks:
+        return []
+    if sum(len(c.text) for c in chunks) <= max_chars:
+        groups = [(chunks[0].section_path.split(" > ")[0], list(range(len(chunks))))]
+    else:
+        groups = []
+        for i, c in enumerate(chunks):
+            key = " > ".join(c.section_path.split(" > ")[:2])
+            if groups and groups[-1][0] == key:
+                groups[-1][1].append(i)
+            else:
+                groups.append((key, [i]))
+
+    parents: list[Parent] = []
+    for key, idx in groups:
+        run: list[int] = []
+        size = 0
+        for i in idx + [-1]:                     # -1 flushes the last run
+            if i == -1 or (run and size + len(chunks[i].text) > max_chars):
+                pages = [p for j in run for p in (chunks[j].page_start, chunks[j].page_end)]
+                parents.append(Parent(key, _locator(key.split(" > "), pages),
+                                      _render(chunks, run), run))
+                run, size = [], 0
+            if i != -1:
+                run.append(i)
+                size += len(chunks[i].text)
+    return parents
+
+
 def chunk_fixed(elements: list[Element], size: int = 600) -> list[Chunk]:
     """Naive baseline: fixed-size character windows that ignore headings and tables.
     Kept only for the experiment ladder, to measure what section-aware chunking buys."""

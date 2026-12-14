@@ -7,6 +7,8 @@ import httpx
 import streamlit as st
 
 API = os.getenv("AUTOMIND_API", "http://localhost:8000")
+# Required when the API runs with AUTH_REQUIRED=true: python -m automind.auth create ...
+HEADERS = {"X-API-Key": k} if (k := os.getenv("AUTOMIND_API_KEY")) else {}
 STEP_LABELS = {"router": "Classifying intent", "rag": "Searching documents",
                "sql": "Querying inventory", "planner": "Planning", "researcher": "Researching",
                "analyst": "Drafting", "verifier": "Verifying citations"}
@@ -26,8 +28,8 @@ ss.setdefault("history", [])
 
 
 def sse(payload: dict):
-    with httpx.Client(timeout=180) as client, client.stream("POST", f"{API}/agent",
-                                                            json=payload) as r:
+    with httpx.Client(timeout=180, headers=HEADERS) as client, \
+            client.stream("POST", f"{API}/agent", json=payload) as r:
         event = None
         for line in r.iter_lines():
             if line.startswith("event:"):
@@ -38,7 +40,8 @@ def sse(payload: dict):
 
 def send_feedback(item: dict, rating: int) -> None:
     httpx.post(f"{API}/feedback", json={"run_id": item["run_id"], "question": item["q"],
-                                        "answer": item["answer"], "rating": rating}, timeout=10)
+                                        "answer": item["answer"], "rating": rating},
+               headers=HEADERS, timeout=10)
     st.toast("Thanks for the feedback")
 
 

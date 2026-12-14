@@ -10,3 +10,8 @@ data:
   SLO_P95_LATENCY_S: "8"
   SLO_ERROR_RATE: "0.02"
   SLO_COST_PER_REQUEST_USD: "0.02"
+  # Production guardrails: every request needs an API key (automind.auth); PII redacted
+  AUTH_REQUIRED: "true"
+  PII_ACTION: redact
+  ANSWER_CACHE: "true"
+  PROMPT_CACHE: "true"

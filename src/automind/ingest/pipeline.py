@@ -14,7 +14,7 @@ import yaml
 
 from automind.config import get_settings
 from automind.db import connection
-from automind.ingest.chunk import chunk_elements, chunk_fixed
+from automind.ingest.chunk import build_parents, chunk_elements, chunk_fixed
 from automind.ingest.parse import ParsedDoc, parse_markdown, parse_pdf
 
 ROOT = Path(__file__).parents[3]
@@ -47,9 +47,14 @@ def ingest_file(path: Path) -> str:
     with connection() as conn:
         row = conn.execute("SELECT id, content_hash FROM documents WHERE source = %s",
                            (m["source"],)).fetchone()
-        if row and row[1] == digest:
-            return "unchanged"
         fixed = get_settings().chunk_strategy == "fixed"
+        # Section chunks without a parent (a database from before sections existed) are
+        # re-linked even when the file is unchanged.
+        unlinked = bool(row) and not fixed and conn.execute(
+            "SELECT EXISTS (SELECT 1 FROM chunks WHERE document_id = %s AND section_id IS NULL)",
+            (row[0],)).fetchone()[0]
+        if row and row[1] == digest and not unlinked:
+            return "unchanged"
         chunks = chunk_fixed(doc.elements) if fixed else chunk_elements(doc.elements)
         if row:
             doc_id = row[0]
@@ -80,8 +85,25 @@ def ingest_file(path: Path) -> str:
                     "text, embedding) VALUES (%s, %s, %s, %s, %s, %s, %s)",
                     [(doc_id, c.hash, c.section_path, c.locator, c.kind, c.text, v)
                      for c, v in zip(new, vectors, strict=True)])
+        parents = [] if fixed else link_parents(conn, doc_id, chunks)
         conn.commit()
-        return f"+{len(new)} -{len(stale)} chunks"
+        return f"+{len(new)} -{len(stale)} chunks, {len(parents)} parents"
+
+
+def link_parents(conn, doc_id: int, chunks: list) -> list:
+    """Rebuild the document's parents and point every chunk at its own. Parents are cheap (no
+    embedding), so they are rewritten whole whenever the document changes."""
+    parents = build_parents(chunks, get_settings().parent_max_chars)
+    conn.execute("DELETE FROM sections WHERE document_id = %s", (doc_id,))
+    for p in parents:
+        sid = conn.execute(
+            "INSERT INTO sections (document_id, section_path, locator, text) "
+            "VALUES (%s, %s, %s, %s) RETURNING id",
+            (doc_id, p.section_path, p.locator, p.text)).fetchone()[0]
+        conn.execute("UPDATE chunks SET section_id = %s WHERE document_id = %s "
+                     "AND chunk_hash = ANY(%s)",
+                     (sid, doc_id, [chunks[i].hash for i in p.children]))
+    return parents
 
 
 def discover(root: Path) -> list[Path]:
@@ -90,5 +112,11 @@ def discover(root: Path) -> list[Path]:
 
 if __name__ == "__main__":
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT
+    changed = 0
     for p in discover(root):
-        print(f"{p.relative_to(root)}: {ingest_file(p)}")
+        result = ingest_file(p)
+        changed += result != "unchanged"
+        print(f"{p.relative_to(root)}: {result}")
+    if changed:   # cached answers may quote what just changed
+        from automind import cache
+        print(f"answer cache cleared: {cache.clear()} entries")

@@ -1,0 +1,49 @@
+# LiteLLM gateway: one OpenAI-compatible endpoint in front of every model provider.
+#
+#   docker compose --profile gateway up -d litellm
+#   then in .env:  LLM_PROVIDER=openai
+#                  OPENAI_BASE_URL=http://localhost:4000      (http://litellm:4000 in compose)
+#                  OPENAI_API_KEY=<LITELLM_MASTER_KEY>
+#
+# The app keeps asking for the same model names (OPENAI_MODEL, OPENAI_ROUTER_MODEL); the gateway
+# owns provider keys, retries, timeouts, per-model rate limits, failover and request logs.
+# Providers whose key is not set are simply never chosen while the primary is healthy.
+
+model_list:
+  # Primary: OpenAI
+  - model_name: gpt-4.1-mini
+    litellm_params:
+      model: openai/gpt-4.1-mini
+      api_key: os.environ/OPENAI_API_KEY_UPSTREAM
+      rpm: 500                       # per-model rate limit enforced by the gateway
+      timeout: 60
+  # Failover targets
+  - model_name: claude-sonnet-5-5
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: claude-haiku-5-5
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: llama3.1:8b          # local, free, last resort (Ollama on the host)
+    litellm_params:
+      model: ollama_chat/llama3.1:8b
+      api_base: http://host.docker.internal:11434
+  # Moderation goes through the gateway too (generation/moderation.py uses OPENAI_BASE_URL)
+  - model_name: omni-moderation-latest
+    litellm_params:
+      model: openai/omni-moderation-latest
+      api_key: os.environ/OPENAI_API_KEY_UPSTREAM
+
+router_settings:
+  num_retries: 2                     # same model first (transient 429 / 5xx)
+  timeout: 60
+  allowed_fails: 3                   # then cool the deployment down and route around it
+  cooldown_time: 30
+  fallbacks:                         # then another provider
+    - gpt-4.1-mini: [claude-haiku-5-5, llama3.1:8b]
+    - claude-sonnet-5-5: [gpt-4.1-mini]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY   # what the app sends as its API key

@@ -13,6 +13,12 @@ MODEL_PRICES: dict[str, tuple[float, float]] = {
     "gpt-4.1-nano": (0.10, 0.40),
     "gpt-4o-mini": (0.15, 0.60),
 }
+# Prompt-cache prices as a multiple of the input price. Reads: Anthropic 0.1x (0.05x on Sonnet 5.5
+# and Opus 5.5), OpenAI 0.25x on the gpt-4.1 family. Writes: Anthropic 1.25x (5-minute TTL),
+# OpenAI caches automatically at no write premium.
+CACHE_READ_MULTIPLIER: dict[str, float] = {
+    "claude-sonnet-5-5": 0.05, "claude-opus-5-5": 0.05, "claude": 0.1, "gpt-4.1": 0.25,
+}
 
 
 class Settings(BaseSettings):
@@ -72,6 +78,10 @@ class Settings(BaseSettings):
     rerank_top_n: int = 8
     use_rewrite: bool = True
     use_reranker: bool = True
+    # Parent-child: search matches chunks, the LLM reads each chunk's parent (whole short
+    # document, or its top-level section). parent_max_chars applies at ingest.
+    use_parent_context: bool = True
+    parent_max_chars: int = 2500
 
     # Abstain gate: below these, answer "Not covered by the sources."
     min_top_score: float = 0.35
@@ -79,6 +89,40 @@ class Settings(BaseSettings):
 
     # SQL tools
     sql_max_rows: int = 25
+
+    # ---------- Access control (automind/auth.py, automind/access.py) ----------
+    # Off for local development: requests run as default_role. In production set
+    # AUTH_REQUIRED=true and issue keys with `python -m automind.auth create`.
+    auth_required: bool = False
+    default_role: str = "staff"
+    # Document types each role may retrieve ("*" = all). pricing_policy carries internal rules
+    # (discount approval thresholds), so customers do not get it.
+    role_doc_types: dict[str, list[str]] = {
+        "admin": ["*"],
+        "staff": ["*"],
+        "customer": ["spec", "manual", "warranty", "review", "review_summary", "inspection",
+                     "vehicle_history"],
+    }
+    ops_roles: list[str] = ["admin", "staff"]   # may read /ops traces (other users' questions)
+    rate_limit_per_minute: int = 30
+
+    # ---------- Guardrails (generation/pii.py, generation/guards.py, generation/moderation.py)
+    pii_action: str = "redact"            # redact | block | off  (questions and answers)
+    # Prompt-injection classifier for the user's question, on top of the regex screen. A Hugging
+    # Face text-classification model; empty = regex only. The first use downloads ~740 MB.
+    injection_model: str = ""             # e.g. protectai/deberta-v3-base-prompt-injection-v2
+    injection_threshold: float = 0.9
+    # Toxicity / policy moderation of questions and answers. "openai" uses the free moderation
+    # endpoint with OPENAI_API_KEY; empty = off.
+    moderation_provider: str = ""
+    moderation_model: str = "omni-moderation-latest"
+
+    # ---------- Caching (automind/cache.py) ----------
+    prompt_cache: bool = True             # Anthropic cache_control on system prompt + tool loops
+    answer_cache: bool = True             # exact match: same question, role and app version
+    semantic_cache: bool = False          # similar question; see evals/cache_threshold.py
+    semantic_cache_threshold: float = 0.95   # evals/cache_threshold.py
+    answer_cache_ttl_hours: int = 24
 
     # AgentOps / observability (all optional; each exporter no-ops when unset)
     store_traces: bool = True             # persist runs + spans to Postgres
@@ -119,10 +163,20 @@ def model_for(role: str) -> str:
             "judge": s.judge_model}[role]
 
 
-def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
+def _by_prefix(table: dict, model: str, default):
     # APIs report dated snapshots ("gpt-4.1-mini-2025-04-14"): fall back to the longest prefix.
-    price = MODEL_PRICES.get(model) or next(
-        (MODEL_PRICES[k] for k in sorted(MODEL_PRICES, key=len, reverse=True)
-         if model.startswith(k + "-")), (0.0, 0.0))
-    price_in, price_out = price
-    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+    return table.get(model) or next(
+        (table[k] for k in sorted(table, key=len, reverse=True) if model.startswith(k + "-")),
+        default)
+
+
+def cost_usd(model: str, input_tokens: int, output_tokens: int, cache_read: int = 0,
+             cache_write: int = 0) -> float:
+    """input_tokens is the whole prompt; cache_read and cache_write are the parts of it that were
+    served from or written to the prompt cache, priced at their own rates."""
+    price_in, price_out = _by_prefix(MODEL_PRICES, model, (0.0, 0.0))
+    read_x = _by_prefix(CACHE_READ_MULTIPLIER, model, 0.1)
+    write_x = 1.25 if model.startswith("claude") else 1.0
+    uncached = max(0, input_tokens - cache_read - cache_write)
+    return (price_in * (uncached + cache_read * read_x + cache_write * write_x)
+            + output_tokens * price_out) / 1_000_000

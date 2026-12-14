@@ -41,13 +41,54 @@ def chat(role: str = "generation") -> BaseChatModel:
                           api_key=(s.eval_api_key if own else "") or s.openai_api_key or None,
                           base_url=(s.eval_base_url if own else "") or s.openai_base_url or None,
                           stream_usage=True, callbacks=[UsageCallback(model)])
-    from langchain_anthropic import ChatAnthropic
-
     effort = {"generation": s.generation_effort, "router": s.router_effort,
               "judge": "medium"}.get(role, "medium")
-    return ChatAnthropic(model=model, max_tokens=4096, output_config={"effort": effort},
+    cls = caching_chat_anthropic() if s.prompt_cache else _chat_anthropic()
+    return cls(model=model, max_tokens=4096, output_config={"effort": effort},
                          api_key=(s.eval_api_key if own else "") or s.anthropic_api_key or None,
                          callbacks=[UsageCallback(model)])
+
+
+def _chat_anthropic():
+    from langchain_anthropic import ChatAnthropic
+
+    return ChatAnthropic
+
+
+def add_cache_control(payload: dict) -> dict:
+    """Prompt caching for a Messages API payload.
+
+    1. A breakpoint on the last system block: tools and system render first, so every request
+       of a role (router, researcher, analyst) shares that prefix across all users.
+    2. In a tool loop (the payload carries tool results), top-level automatic caching as well:
+       each step of a ReAct researcher resends the whole conversation, and automatic caching
+       moves the breakpoint forward so the next step reads everything before it from cache.
+       One-shot calls do not get it: their tail is unique, so a write there is never read back.
+    Prefixes under the model's minimum (512 tokens on current models) are silently not cached.
+    """
+    system = payload.get("system")
+    if isinstance(system, str) and system:
+        payload["system"] = [{"type": "text", "text": system,
+                              "cache_control": {"type": "ephemeral"}}]
+    elif isinstance(system, list) and system and isinstance(system[-1], dict):
+        system[-1].setdefault("cache_control", {"type": "ephemeral"})
+    in_tool_loop = any(isinstance(m.get("content"), list) and any(
+        isinstance(b, dict) and b.get("type") == "tool_result" for b in m["content"])
+        for m in payload.get("messages", []))
+    if in_tool_loop:
+        payload.setdefault("cache_control", {"type": "ephemeral"})
+    return payload
+
+
+@lru_cache
+def caching_chat_anthropic():
+    ChatAnthropic = _chat_anthropic()  # noqa: N806
+
+    class CachingChatAnthropic(ChatAnthropic):
+        def _get_request_payload(self, *args, **kwargs) -> dict:
+            return add_cache_control(super()._get_request_payload(*args, **kwargs))
+
+    return CachingChatAnthropic
 
 
 class DatabricksAuth:

@@ -1,7 +1,8 @@
 from automind.prompt_registry import get_prompt, system
 
-PROMPT_VERSION = get_prompt("answer")["id"]
-SYSTEM = system("answer")
+ANSWER_PROMPT = "v2"   # v2: claims in the question are not facts; no actions; partial answers
+PROMPT_VERSION = get_prompt("answer", ANSWER_PROMPT)["id"]
+SYSTEM = system("answer", ANSWER_PROMPT)
 
 
 def format_sources(hits) -> str:

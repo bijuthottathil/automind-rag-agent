@@ -43,7 +43,7 @@ inherits the ones before it, so every improvement has to show up in the numbers.
 ```bash
 make baseline            # step 0: the naive system, scored against the gates -> FAIL
 make improve STEP=1      # add step 1, rescore, show the change since the last run
-make improve STEP=2      # ...and so on up to STEP=6 (STEP=7 calls Claude: --with-llm)
+make improve STEP=2      # ...and so on up to STEP=7 (STEP=8 calls Claude: --with-llm)
 make ladder              # every step in one table (what CI runs, with --gate)
 ```
 

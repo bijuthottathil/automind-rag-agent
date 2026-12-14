@@ -71,7 +71,11 @@ def stream_answer(question: str, hits: list[Hit]) -> Iterator[str]:
     if s.llm_provider != "anthropic":
         yield from _stream_langchain(user, len(hits))
         return
-    kwargs = dict(model=s.generation_model, max_tokens=4096, system=SYSTEM,
+    # Prompt caching: a breakpoint on the static system prompt. Below the model's minimum
+    # cacheable size (512 tokens on current models) it silently does nothing and costs nothing.
+    system = [{"type": "text", "text": SYSTEM,
+               **({"cache_control": {"type": "ephemeral"}} if s.prompt_cache else {})}]
+    kwargs = dict(model=s.generation_model, max_tokens=4096, system=system,
                   output_config={"effort": s.generation_effort},
                   messages=[{"role": "user",
                              "content": f"{format_sources(hits)}\n\nQuestion: {question}"}])
@@ -84,7 +88,11 @@ def stream_answer(question: str, hits: list[Hit]) -> Iterator[str]:
         with stream_ctx as stream:
             yield from stream.text_stream
             final = stream.get_final_message()
-        record_llm(final.model, final.usage.input_tokens, final.usage.output_tokens)
+        u = final.usage
+        read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
+        # Anthropic's input_tokens excludes cached tokens: pass the whole prompt
+        record_llm(final.model, u.input_tokens + read + write, u.output_tokens,
+                   cache_read=read, cache_write=write)
         if final.stop_reason == "refusal":
             yield "\n\nI can't help with that request."
 
