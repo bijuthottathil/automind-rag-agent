@@ -1,0 +1,38 @@
+# MLflow for the demo: traces go to a "mlflow" database on the same RDS instance, artifacts to the
+# pod's disk (lost on restart; fine for a recording). Image: deploy/minikube/mlflow/Dockerfile.
+apiVersion: v1
+kind: Service
+metadata: { name: mlflow, namespace: automind }
+spec:
+  selector: { app: mlflow }
+  ports: [{ port: 5000, targetPort: 5000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mlflow, namespace: automind }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mlflow } }
+  template:
+    metadata: { labels: { app: mlflow } }
+    spec:
+      securityContext: { runAsUser: 1000, runAsNonRoot: true, fsGroup: 1000 }
+      containers:
+        - name: mlflow
+          image: MLFLOW_IMAGE
+          env:
+            - { name: MLFLOW_SERVER_ENABLE_JOB_EXECUTION, value: "false" }
+            - name: BACKEND
+              valueFrom: { secretKeyRef: { name: mlflow-backend, key: uri } }
+          command: [sh, -c]
+          args:
+            - >-
+              exec mlflow server --host 0.0.0.0 --port 5000 --workers 2
+              --backend-store-uri "$BACKEND"
+              --serve-artifacts --artifacts-destination /mlartifacts
+              --allowed-hosts "localhost,localhost:*,127.0.0.1:*,mlflow,mlflow:*,mlflow.automind*,10.*,172.*,192.168.*"
+          ports: [{ containerPort: 5000 }]
+          readinessProbe: { httpGet: { path: /health, port: 5000 }, initialDelaySeconds: 15, periodSeconds: 5 }
+          resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { memory: 1Gi } }
+          volumeMounts: [{ name: artifacts, mountPath: /mlartifacts }]
+      volumes: [{ name: artifacts, emptyDir: {} }]

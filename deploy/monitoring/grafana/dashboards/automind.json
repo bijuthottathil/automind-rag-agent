@@ -448,6 +448,87 @@
      "refId": "A"
     }
    ]
+  },
+  {
+   "type": "stat",
+   "title": "Answer cache hit rate (1h)",
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 6,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "expr": "sum(increase(automind_answer_cache_total{result=~\"exact|semantic\"}[1h])) / sum(increase(automind_answer_cache_total{result!=\"skip\"}[1h]))",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Answer cache lookups by result (per 15 min)",
+   "gridPos": {
+    "x": 6,
+    "y": 44,
+    "w": 9,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "expr": "sum(increase(automind_answer_cache_total[15m])) by (result)",
+     "legendFormat": "{{result}}",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Guardrail findings (per 15 min)",
+   "gridPos": {
+    "x": 15,
+    "y": 44,
+    "w": 9,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "expr": "sum(increase(automind_guardrail_total[15m])) by (stage, reason)",
+     "legendFormat": "{{stage}} {{reason}}",
+     "refId": "A"
+    }
+   ]
   }
  ]
 }

@@ -1,6 +1,6 @@
 STEP ?= 1
 
-.PHONY: baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-broken suspects eval-full agent-eval redteam lab release version
+.PHONY: eks-up eks-down eks-check baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-broken suspects eval-full agent-eval redteam lab release version
 
 PY ?= python
 
@@ -86,3 +86,12 @@ redteam:
 
 lab:
 	$(PY) labs/01_tokens_and_effort.py
+
+eks-up:            ## low-cost EKS demo stack (asks first; ~$0.27/hour until eks-down)
+	deploy/eks/demo/up.sh
+
+eks-down:          ## delete the EKS demo stack and audit for anything still billing
+	deploy/eks/demo/teardown.sh
+
+eks-check:         ## audit only: is anything from the EKS demo left?
+	deploy/eks/demo/teardown.sh --check

@@ -1,0 +1,15 @@
+# Prometheus inside minikube: scrapes the AutoMind API through its Service (one replica here;
+# with several, use kubernetes_sd_configs so each pod is scraped). Alert rules are shared with
+# docker compose: deploy/monitoring/alerts.yml.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: automind-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["automind-api.automind.svc:80"]
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+rule_files:
+  - /etc/prometheus/alerts.yml

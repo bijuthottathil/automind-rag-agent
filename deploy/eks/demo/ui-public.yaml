@@ -1,0 +1,15 @@
+# OPTIONAL: a public URL for the UI (PUBLIC_UI=1 ./up.sh). Creates a Network Load Balancer
+# (~$0.025/hour) reachable ONLY from SOURCE_CIDR (your IP). The UI signs in with a staff key, so
+# never open it to 0.0.0.0/0: anyone could spend your OpenAI credits. teardown.sh deletes it first.
+apiVersion: v1
+kind: Service
+metadata:
+  name: automind-ui-public
+  namespace: automind
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+spec:
+  type: LoadBalancer
+  loadBalancerSourceRanges: [SOURCE_CIDR]
+  selector: { app: automind-ui }
+  ports: [{ port: 80, targetPort: 8501 }]

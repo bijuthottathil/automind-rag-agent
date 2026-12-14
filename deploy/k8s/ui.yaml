@@ -11,7 +11,11 @@ spec:
         - name: ui
           image: ACCOUNT.dkr.ecr.us-east-1.amazonaws.com/automind:latest
           command: ["streamlit", "run", "ui/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
-          env: [{ name: AUTOMIND_API, value: "http://automind-api.automind.svc" }]
+          env:
+            - { name: AUTOMIND_API, value: "http://automind-api.automind.svc" }
+            # AutoMind API key for AUTH_REQUIRED=true (python -m automind.auth create ...)
+            - name: AUTOMIND_API_KEY
+              valueFrom: { secretKeyRef: { name: automind-ui-key, key: key, optional: true } }
           ports: [{ containerPort: 8501 }]
           resources: { requests: { cpu: 100m, memory: 256Mi } }
 ---

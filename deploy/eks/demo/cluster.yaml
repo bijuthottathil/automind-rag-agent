@@ -1,0 +1,24 @@
+# Low-cost DEMO cluster for recording (the production layout is ../cluster.yaml).
+# - one Graviton node (arm64: the image builds natively on Apple-silicon Macs)
+# - public subnets and NO NAT gateway (a NAT gateway alone is ~$33/month)
+# - no load balancer by default: reach the UI with kubectl port-forward
+# Created and deleted by up.sh / teardown.sh. ~$0.27/hour with RDS; delete when done.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: automind-demo
+  region: us-east-1
+  version: "1.33"
+  tags: { project: automind-demo }
+vpc:
+  nat: { gateway: Disable }
+managedNodeGroups:
+  - name: app
+    instanceType: t4g.xlarge          # 4 vCPU / 16 GiB arm64: API (embedder + reranker), UI, MLflow
+    desiredCapacity: 1
+    minSize: 1
+    maxSize: 1
+    volumeSize: 40                    # the image is ~7 GB unpacked
+    privateNetworking: false          # public subnets: nodes pull from ECR without a NAT gateway
+    spot: false                       # true saves ~60% but a reclaim mid-recording restarts pods
+    tags: { project: automind-demo }

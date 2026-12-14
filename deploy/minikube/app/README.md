@@ -81,3 +81,16 @@ docker build --build-arg GIT_SHA=$(git rev-parse --short HEAD) -t automind:local
 ```bash
 kubectl delete ns automind          # app and its database volume
 ```
+
+## Monitoring (Prometheus + Grafana)
+
+```bash
+deploy/minikube/monitoring/apply.sh                               # re-run after changing deploy/monitoring/
+kubectl -n monitoring port-forward svc/grafana 3001:3000          # http://localhost:3001 (AutoMind AgentOps)
+kubectl -n monitoring port-forward svc/prometheus 9090:9090       # http://localhost:9090 (targets, alerts)
+```
+
+Prometheus scrapes the API's `/metrics` and loads the SLO alert rules from `deploy/monitoring/alerts.yml`;
+Grafana opens on the AutoMind AgentOps dashboard (requests, latency, cost, tokens, steps, answer cache
+hit rate, guardrail findings). The same dashboard and rules run in docker compose. Metrics are kept on
+the pod's disk, so they start empty after a restart.
