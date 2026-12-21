@@ -1,8 +1,8 @@
 STEP ?= 1
 
-.PHONY: eks-up eks-down eks-check baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-broken suspects eval-full agent-eval redteam lab release version
+.PHONY: heldout eval-heldout eval-check eval-compare scorecard eval-quick review eks-up eks-down eks-check baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-broken suspects eval-full agent-eval redteam lab release version
 
-PY ?= python
+PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python)
 
 install:
 	pip install -e ".[ml,ui,eval,ops,openai,dev]"
@@ -53,6 +53,7 @@ lint:
 
 validate-golden:
 	$(PY) evals/validate_golden.py
+	$(PY) evals/validate_golden.py evals/heldout.jsonl
 
 baseline:          ## naive RAG scorecard against the gates: expect FAIL
 	$(PY) evals/retrieval_ladder.py --step 0
@@ -66,8 +67,30 @@ ladder:            ## retrieval experiment ladder, no LLM needed, logged to MLfl
 eval-local:        ## end-to-end eval on a free local model (Ollama), no API key
 	LLM_PROVIDER=ollama $(PY) evals/run_eval.py --limit 30 --name local
 
-eval:              ## end-to-end PR gate on a stratified 30-question sample
-	$(PY) evals/run_eval.py --limit 30
+eval:              ## end-to-end on the full golden set: the evidence for a release (billed)
+	$(PY) evals/run_eval.py --name full
+
+IDS ?= 053|088|229|243|260|319|320|10[3-9]|110
+eval-check:        ## only a few questions, then what missed: make eval-check IDS="053|088" (billed)
+	@grep -E '"id": "q($(IDS))"' evals/golden.jsonl > /tmp/automind-check.jsonl
+	-MLFLOW_TRACKING_URI=sqlite:////tmp/automind-check.db $(PY) evals/run_eval.py --golden /tmp/automind-check.jsonl --name check
+	$(PY) evals/suspects.py
+
+eval-compare:      ## after a second `make eval` today: what missed, and the scorecard against the first
+	$(PY) evals/suspects.py $$(ls evals/reports/*-full.json | tail -1)
+	$(PY) evals/scorecard.py --candidate $$(ls evals/reports/*-full.json | tail -1) --baseline $$(ls evals/reports/*-full.prev.json | tail -1)
+
+heldout:           ## rebuild the held-out set (customer-style questions; labels from project data)
+	$(PY) scripts/build_heldout.py
+
+eval-heldout:      ## held-out questions: scores only, never registers, never tune on its answers (billed)
+	-$(PY) evals/run_eval.py --golden evals/heldout.jsonl --name heldout --no-register
+
+eval-quick:        ## 30-question smoke check while developing; too small to prove a gate (billed)
+	$(PY) evals/run_eval.py --limit 30 --name quick
+
+review:            ## a person confirms golden labels, most debatable first (ARGS="--status")
+	$(PY) evals/review.py $(ARGS)
 
 eval-broken:       ## negative test: wrong ground truth in 13 sampled questions, gates must FAIL
 	$(PY) evals/run_eval.py --limit 30 --golden evals/golden_broken.jsonl --name e2e-broken
@@ -75,8 +98,11 @@ eval-broken:       ## negative test: wrong ground truth in 13 sampled questions,
 suspects:          ## questions that missed a check in the latest eval, golden-vs-app blame
 	$(PY) evals/suspects.py $(or $(REPORT),latest) $(GOLDEN)
 
+scorecard:         ## how strong is the evidence behind the latest eval? (no LLM)
+	$(PY) evals/scorecard.py $(if $(REPORT),--candidate $(REPORT)) $(if $(BASELINE),--baseline $(BASELINE)) $(if $(CONTROL),--control $(CONTROL))
+
 eval-full:         ## full golden set + query-rewrite rung
-	$(PY) evals/run_eval.py && $(PY) evals/retrieval_ladder.py --with-llm --router
+	$(PY) evals/run_eval.py --name full && $(PY) evals/retrieval_ladder.py --with-llm --router
 
 agent-eval:
 	$(PY) evals/agent_eval.py

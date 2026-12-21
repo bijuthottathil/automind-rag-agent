@@ -54,4 +54,6 @@ testpaths = ["tests"]
 # data tables: long literal strings read better unwrapped
 "scripts/catalog.py" = ["E501"]
 "scripts/build_golden.py" = ["E501"]
+"scripts/golden_extra.py" = ["E501"]
+"scripts/build_heldout.py" = ["E501"]
 "scripts/make_synthetic_data.py" = ["E501"]

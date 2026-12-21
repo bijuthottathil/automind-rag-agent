@@ -157,5 +157,8 @@ def format_rows(rows: list[dict]) -> str:
         return "NO_MATCHING_VEHICLES"
     keep = ("year", "make", "model", "trim", "body_type", "drivetrain", "fuel_type", "mileage",
             "list_price", "warranty_tier", "status", "days_in_stock", "exterior_color")
+    # A non-clean title explains a tier (a rebuilt 2022 car is as-is), so it is shown only then.
     return "\n".join(f"{inventory_tag(r['stock_id'])} " + ", ".join(f"{k}={r[k]}" for k in keep)
+                     + (f", title_status={r['title_status']}"
+                        if r.get("title_status") not in (None, "", "Clean") else "")
                      for r in rows)

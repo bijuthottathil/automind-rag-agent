@@ -18,6 +18,7 @@ class Finding(TypedDict):
     task: str
     notes: str
     tools_used: list[str]
+    passages: list[tuple[int, str]]           # (chunk id, source) retrieved, in order
 
 
 class AgentState(TypedDict, total=False):
@@ -37,7 +38,7 @@ class AgentState(TypedDict, total=False):
     answer: str
     citations: list[str]                      # citation tags shown with the answer
     contexts: list[str]                       # retrieved text, for evals
-    context_sources: list[str]                # source id of each context
+    context_sources: list[str]                # source id of each retrieved passage
     sql_filter: dict
     stock_ids: list[str]                      # vehicles returned by the SQL path
     abstained: bool

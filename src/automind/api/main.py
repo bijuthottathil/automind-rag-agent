@@ -4,12 +4,18 @@ POST /ask       fast RAG path, streams tokens over SSE, then citations
 POST /agent     full LangGraph agent, streams each step over SSE
 POST /query     full agent, one JSON response (UI, integrations, evals)
 POST /feedback  thumbs up / down, linked to the run
+GET  /prompts   pinned and available prompt versions (staff / admin: for testing old versions)
 GET  /ops/...   AgentOps: run list, trace detail, KPI summary, SLO check (ops roles only)
 GET  /metrics   Prometheus;  /healthz, /readyz for Kubernetes probes
 
 Every question endpoint: authenticate (API key -> user and role) -> input guardrails (PII,
 injection, moderation) -> answer cache -> agent or RAG -> output guardrails -> cache the answer.
 The caller's role limits which documents retrieval can return (automind.access).
+
+Testing old prompts: staff and admin may send `prompt_versions` ({"router": "v1"}) with a
+question. That request alone answers with those versions, skips the answer cache both ways
+(a cached answer came from the pinned versions), and its trace is labelled
+"<app version>+test" with the versions used, so it can never pass for a release answer.
 """
 import asyncio
 import json
@@ -26,7 +32,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
-from automind import access, auth, versioning
+from automind import access, auth, prompt_registry, versioning
 from automind import cache as answer_cache
 from automind.access import Principal
 from automind.agentops import span, start_run
@@ -147,6 +153,26 @@ def cache_store(scope: str, question: str, response: dict) -> None:
         logging.getLogger("automind").exception("answer cache store failed")
 
 
+def check_test_versions(versions: dict[str, str] | None, p: Principal) -> None:
+    """Old prompt versions are for staff testing: refuse other roles and unknown versions."""
+    if not versions:
+        return
+    if not access.can_read_ops(p.role):
+        raise HTTPException(403, "This role cannot choose prompt versions")
+    try:
+        prompt_registry.validate(versions)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+def run_labels(versions: dict[str, str] | None) -> dict:
+    """prompt_version and app_version for the trace; a test run says so in both."""
+    if not versions:
+        return {"prompt_version": PROMPT_VERSION, "app_version": versioning.version_name()}
+    used = " ".join(f"{k}.{v}" for k, v in sorted(versions.items()))
+    return {"prompt_version": f"test: {used}", "app_version": f"{versioning.version_name()}+test"}
+
+
 def _new_thread(internal_thread_id: str) -> bool:
     """True when the conversation has no earlier turns (the UI sends a thread id up front)."""
     try:
@@ -159,12 +185,14 @@ def _new_thread(internal_thread_id: str) -> bool:
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
     doc_types: list[str] | None = None
+    prompt_versions: dict[str, str] | None = None   # testing only: {"router": "v1"}
 
 
 class AgentRequest(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
     thread_id: str | None = None   # short-term memory: reuse to continue a conversation
     user_id: str = "anon"          # long-term memory key; ignored when the caller has an API key
+    prompt_versions: dict[str, str] | None = None   # testing only: {"router": "v1"}
 
 
 class FeedbackRequest(BaseModel):
@@ -202,9 +230,10 @@ def _ask_work(req: AskRequest, p: Principal):
         from automind.retrieval.hybrid import Filters
         from automind.retrieval.pipeline import filters_for, retrieve
 
-        with access.acting_as(p), start_run(
-                "ask", req.question, user_id=p.user_id, prompt_version=PROMPT_VERSION,
-                app_version=versioning.version_name()) as run:
+        testing = bool(req.prompt_versions)
+        with access.acting_as(p), prompt_registry.using_versions(req.prompt_versions), \
+                start_run("ask", req.question, user_id=p.user_id,
+                          **run_labels(req.prompt_versions)) as run:
             screened = guard("input", req.question)
             question = run.question = screened.text          # traces keep the redacted text
             if screened.blocked:
@@ -215,7 +244,7 @@ def _ask_work(req: AskRequest, p: Principal):
                                                            "blocked": True})})
             else:
                 cache_scope = f"{req.doc_types}" if req.doc_types else ""
-                scope, hit = cache_lookup("ask" + cache_scope, question, p, True, run)
+                scope, hit = cache_lookup("ask" + cache_scope, question, p, not testing, run)
                 if hit:
                     run.route, run.answer = "cache", hit.response["answer"]
                     run.status = "abstained" if hit.response["abstained"] else "ok"
@@ -226,7 +255,8 @@ def _ask_work(req: AskRequest, p: Principal):
                         {"abstained": hit.response["abstained"],
                          "citations": hit.response["citations"], "cache": hit.kind})})
                 else:
-                    _ask_fresh(req, question, run, emit, scope, Filters, filters_for, retrieve)
+                    _ask_fresh(req, question, run, emit, None if testing else scope, Filters,
+                               filters_for, retrieve)
         emit({"event": "trace", "data": json.dumps(run.summary())})
     return work
 
@@ -252,13 +282,14 @@ def _ask_fresh(req, question, run, emit, scope, Filters, filters_for, retrieve) 
         "abstained" if abstained else "ok")
     done = {"abstained": abstained, "citations": [c.__dict__ for c in cites]}
     emit({"event": "done", "data": json.dumps(done)})
-    if not out.blocked:
+    if scope is not None and not out.blocked:       # None: a prompt-version test, never cached
         cache_store(scope, question, {"answer": text, **done})
 
 
 @app.post("/ask")
 async def ask(req: AskRequest, request: Request, p: Caller):
     check_rate(request, p)
+    check_test_versions(req.prompt_versions, p)
     return EventSourceResponse(thread_stream(_ask_work(req, p)))
 
 
@@ -269,14 +300,15 @@ def _run_agent(req: AgentRequest, p: Principal,
     memories or conversation by guessing an id."""
     user_id = p.user_id if p.user_id != "anon" else req.user_id
     thread_id = req.thread_id or str(uuid.uuid4())
-    with access.acting_as(p), start_run(
+    with access.acting_as(p), prompt_registry.using_versions(req.prompt_versions), start_run(
             "agent", req.question, user_id=user_id, thread_id=thread_id,
-            prompt_version=PROMPT_VERSION, app_version=versioning.version_name()) as run:
+            **run_labels(req.prompt_versions)) as run:
         if emit:
             emit({"event": "meta", "data": json.dumps({"run_id": run.run_id,
                                                        "thread_id": thread_id})})
         final = _agent_core(req, p, run, user_id, thread_id, emit)
-    return _agent_result(run, thread_id, final, emit)    # after the run closes: full trace
+    return _agent_result(run, thread_id, final, emit,    # after the run closes: full trace
+                         req.prompt_versions)
 
 
 def _agent_core(req: AgentRequest, p: Principal, run, user_id: str, thread_id: str,
@@ -287,7 +319,8 @@ def _agent_core(req: AgentRequest, p: Principal, run, user_id: str, thread_id: s
         run.route, run.status, run.answer = "guardrail", "refused", screened.blocked
         return {"route": "guardrail"}
     # Only the first question of a conversation: follow-ups depend on the thread.
-    cacheable = _new_thread(f"{user_id}::{thread_id}")
+    # A prompt-version test never reads or writes the cache: its answers are not release answers.
+    cacheable = not req.prompt_versions and _new_thread(f"{user_id}::{thread_id}")
     scope, hit = cache_lookup("agent", question, p, cacheable, run)
     if hit:
         run.route, run.answer = "cache", hit.response["answer"]
@@ -324,12 +357,14 @@ def _agent_core(req: AgentRequest, p: Principal, run, user_id: str, thread_id: s
     return final
 
 
-def _agent_result(run, thread_id: str, final: dict, emit) -> dict:
+def _agent_result(run, thread_id: str, final: dict, emit,
+                  versions: dict[str, str] | None = None) -> dict:
     result = {"run_id": run.run_id, "thread_id": thread_id, "answer": run.answer,
               "intent": final.get("intent", run.intent), "route": run.route or final.get("route"),
               "citations": final.get("citations", []), "stock_ids": final.get("stock_ids", []),
               **({"cache": final["cache"]} if "cache" in final else {}),
-              "trace": run.summary()}
+              "prompt_versions": versions or None,
+              "app_version": run.app_version, "trace": run.summary()}
     if emit:
         emit({"event": "done", "data": json.dumps(result, default=str)})
     return result
@@ -338,17 +373,27 @@ def _agent_result(run, thread_id: str, final: dict, emit) -> dict:
 @app.post("/agent")
 async def agent(req: AgentRequest, request: Request, p: Caller):
     check_rate(request, p)
+    check_test_versions(req.prompt_versions, p)
     return EventSourceResponse(thread_stream(lambda emit: _run_agent(req, p, emit)))
 
 
 @app.post("/query")
 async def query(req: AgentRequest, request: Request, p: Caller):
     check_rate(request, p)
+    check_test_versions(req.prompt_versions, p)
     loop = asyncio.get_running_loop()
     try:
         return await loop.run_in_executor(None, _run_agent, req, p)
     except Exception as e:
         raise HTTPException(500, f"{type(e).__name__}: {e}") from e
+
+
+@app.get("/prompts")
+def prompts(p: OpsCaller) -> dict:
+    """The versions the app answers with, and every version on disk, for testing."""
+    have = prompt_registry.available()
+    pinned = {k: v for k, v in versioning.prompt_versions().items() if k in have}
+    return {"pinned": pinned, "available": have, "app_version": versioning.version_name()}
 
 
 @app.post("/feedback")

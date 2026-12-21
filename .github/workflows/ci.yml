@@ -73,7 +73,12 @@ jobs:
         with: { path: ~/.cache/huggingface, key: hf-bge-small-reranker-v2-m3 }
       - run: pip install -e ".[ml,eval,ops]"
       - run: psql "$DATABASE_URL" -q -f db/schema.sql && make ingest PY=python
-      - run: python evals/run_eval.py --limit 30
+      - run: python evals/run_eval.py --limit 30 --name ci
+      - name: Scorecard in the job summary
+        if: always()
+        run: |
+          python evals/scorecard.py --candidate "$(ls evals/reports/*-ci.json | tail -1)"
+          cat evals/reports/scorecard.md >> "$GITHUB_STEP_SUMMARY"
       - run: python evals/redteam_eval.py
       - uses: actions/upload-artifact@v4
         if: always()

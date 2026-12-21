@@ -23,15 +23,17 @@ from automind.agents.llm import chat, salvage, structured
 from automind.agents.researcher import research
 from automind.agents.state import AgentState, Plan, Route, Verdict
 from automind.generation.answer import answer as rag_answer
-from automind.generation.guards import looks_like_injection
+from automind.generation.guards import looks_like_injection, strip_injected
 from automind.prompt_registry import system
+from automind.retrieval.hybrid import Hit, cite_tag
 from automind.retrieval.pipeline import filters_for, retrieve
 from automind.sql import inventory as inv
+from automind.tools.documents import find_section
 
 MAX_REVISIONS = 2
-ROUTER_PROMPT = "v2"
-SQL_FILTER_PROMPT = "v2"
-INVENTORY_ANSWER_PROMPT = "v2"   # v2: claims in the question are not facts; no actions
+ROUTER_PROMPT = "v3"
+SQL_FILTER_PROMPT = "v3"
+INVENTORY_ANSWER_PROMPT = "v4"   # v3: never re-filter rows, tier policy; v4: title status
 ANALYST_PROMPT = "v2"            # v2: same two rules for the agentic answer
 TAG_RX = re.compile(r"\[(?:[^\[\]]+? § [^\[\]]+|[^\[\]]+?, pp?\. [\d\-]+|Inventory: AC-\d{4}"
                     r"|Inventory stats: [a-z_]+|Review stats: [a-z0-9_]+|Calculator: [a-z_]+)\]")
@@ -67,6 +69,7 @@ def load_context(state: AgentState) -> AgentState:
     summary = memory.summarize_if_long(state["messages"], state.get("summary", ""))
     return {"question": question, "memories": memories, "summary": summary, "findings": [],
             "attempts": 0, "feedback": "", "citations": [], "contexts": [], "stock_ids": [],
+            "context_sources": [],
             "abstained": False}
 
 
@@ -144,21 +147,66 @@ def _inventory_filter(question: str) -> inv.InventoryFilter:
         return f
 
 
+# Questions whose answer is a number or one pick, so leaving rows out is correct
+# ("at most $20,000" is a filter, not a pick).
+PARTIAL_RX = re.compile(r"\b(how many|number of|count|average|cheapest|newest|oldest|best|"
+                        r"(?<!at )most|(?<!at )least|lowest|highest|fewest|top \d+)\b", re.I)
+
+
+def tier_policy(f: inv.InventoryFilter) -> list[Hit]:
+    """"Which vehicles are sold as-is?" can mean the rule or the cars, so the answer gets both.
+    Only when the warranty tier is the whole question: with other conditions it is a car search."""
+    other = f.model_dump(exclude_none=True, exclude={"warranty_tiers", "limit", "sort_by"})
+    if not f.warranty_tiers or other != {"statuses": ["available"]}:
+        return []
+    return strip_injected(find_section("warranty_policy", "Warranty tiers", limit=1))
+
+
+def inventory_answer(question: str, applied: dict, rows: list[dict], policy: list[Hit]) -> str:
+    """Write the answer, then check that it cites every row. The model sometimes re-filters rows
+    the database already matched; it gets one retry, then a plain list replaces its text."""
+    passages = "".join(f"\n\nPolicy passage {cite_tag(h)}:\n{h.text}" for h in policy)
+    msgs = [("system", system("inventory_answer", INVENTORY_ANSWER_PROMPT)),
+            ("user", f"Question: {question}\n\nFilters applied: {applied}\n\n"
+                     f"Rows:\n{inv.format_rows(rows)}{passages}")]
+    text = chat("generation").invoke(msgs).text
+    if PARTIAL_RX.search(question):
+        return text
+    required = [cite_tag(h) for h in policy] + [inv.inventory_tag(r["stock_id"]) for r in rows]
+    missing = [t for t in required if t not in text]
+    if not missing:
+        return text
+    with span("inventory_answer_retry", kind="node", missing=missing):
+        text = chat("generation").invoke(
+            [*msgs, ("assistant", text),
+             ("user", f"You left out {', '.join(missing)}. Every row matches the question. Write "
+                      "the complete answer again, citing every tag.")]).text
+    if all(t in text for t in required):
+        return text
+    parts = [f"{h.text}\n{cite_tag(h)}" for h in policy]
+    parts.append("Matching vehicles:\n" + "\n".join(
+        f"- {inv.inventory_tag(r['stock_id'])} {r['year']} {r['make']} {r['model']} {r['trim']}, "
+        f"${r['list_price']:,.0f}, {r['mileage']:,} miles, {r['drivetrain']}"
+        + (f", {r['title_status']} title"
+           if r.get("title_status") not in (None, "", "Clean") else "")
+        for r in rows))
+    return "\n\n".join(parts)
+
+
 def sql(state: AgentState) -> AgentState:
     f = _inventory_filter(state["question"])
     rows = inv.search_inventory(f)
+    policy = tier_policy(f) if rows else []
     applied = f.model_dump(exclude_none=True, exclude={"limit", "sort_by"})
     if not rows:
         text = f"No vehicles in stock match those filters ({applied})."
     else:
-        text = chat("generation").invoke(
-            [("system", system("inventory_answer", INVENTORY_ANSWER_PROMPT)),
-             ("user", f"Question: {state['question']}\n\nFilters applied: {applied}\n\n"
-                      f"Rows:\n{inv.format_rows(rows)}")]).content
+        text = inventory_answer(state["question"], applied, rows, policy)
     ids = [r["stock_id"] for r in rows]
     return {"answer": text, "messages": [AIMessage(text)], "sql_filter": f.model_dump(),
-            "stock_ids": ids, "citations": [inv.inventory_tag(i) for i in ids],
-            "contexts": [inv.format_rows(rows)]}
+            "stock_ids": ids, "citations": [*map(cite_tag, policy), *map(inv.inventory_tag, ids)],
+            "contexts": [inv.format_rows(rows), *(h.text for h in policy)],
+            "context_sources": [h.source for h in policy]}
 
 
 def out_of_scope(state: AgentState) -> AgentState:
@@ -219,8 +267,11 @@ def finalize(state: AgentState) -> AgentState:
         text += ("\n\nNote: an automated check could not verify every statement above "
                  "against the sources. Confirm the cited documents before relying on them.")
     evidence = [f["notes"] for f in state["findings"]]
+    # One entry per passage, even when two researchers found the same one
+    passages = {chunk: source for f in state["findings"] for chunk, source in f["passages"]}
     return {"answer": text, "messages": [AIMessage(text)],
-            "citations": sorted(set(TAG_RX.findall(text))), "contexts": evidence}
+            "citations": sorted(set(TAG_RX.findall(text))), "contexts": evidence,
+            "context_sources": list(passages.values())}
 
 
 def should_remember(state: AgentState) -> bool:

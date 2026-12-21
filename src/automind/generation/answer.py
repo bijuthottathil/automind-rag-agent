@@ -9,7 +9,7 @@ from automind.agentops import record_llm, span
 from automind.config import get_settings
 from automind.context import pack
 from automind.generation.guards import strip_injected
-from automind.generation.prompts import SYSTEM, format_sources
+from automind.generation.prompts import answer_system, format_sources
 from automind.retrieval.hybrid import Hit, cite_tag
 
 ABSTAIN = "Not covered by the sources."
@@ -73,7 +73,7 @@ def stream_answer(question: str, hits: list[Hit]) -> Iterator[str]:
         return
     # Prompt caching: a breakpoint on the static system prompt. Below the model's minimum
     # cacheable size (512 tokens on current models) it silently does nothing and costs nothing.
-    system = [{"type": "text", "text": SYSTEM,
+    system = [{"type": "text", "text": answer_system(),
                **({"cache_control": {"type": "ephemeral"}} if s.prompt_cache else {})}]
     kwargs = dict(model=s.generation_model, max_tokens=4096, system=system,
                   output_config={"effort": s.generation_effort},
@@ -104,7 +104,7 @@ def _stream_langchain(user: str, n_sources: int) -> Iterator[str]:
     from automind.config import model_for
 
     with span("generate_answer", kind="llm", model=model_for("generation"), sources=n_sources):
-        for chunk in chat("generation").stream([("system", SYSTEM), ("user", user)]):
+        for chunk in chat("generation").stream([("system", answer_system()), ("user", user)]):
             if chunk.content:
                 yield chunk.content
 

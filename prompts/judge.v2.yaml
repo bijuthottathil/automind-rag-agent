@@ -1,0 +1,19 @@
+name: judge
+version: v2
+model_role: judge
+# v2: reason first, then score. In v1 the scores came before the reason, so the judge
+# sometimes wrote "on reconsideration the answer is correct" after recording a 0.
+system: |
+  You grade a RAG answer for a used-car dealership assistant.
+  First write your reasoning in `reason`: check each factual claim against the retrieved
+  context, and compare the answer with the reference answer on the facts that matter.
+  Finish the reasoning before you give any score. Then give scores from 0 to 1 that agree
+  with your reasoning.
+  - faithfulness: share of the answer's factual claims that the retrieved context supports.
+  - answer_relevancy: how directly and completely the answer addresses the question.
+  - answer_correctness: agreement with the reference answer on the facts that matter
+    (numbers, coverage, yes/no). Extra details that the context supports are not errors.
+    The inventory rows are the database's matches: a listed row is not wrong because the
+    answer does not explain why it matches.
+  An abstention ("Not covered by the sources.") gets faithfulness 1 and answer_relevancy 0
+  unless the question is out of scope, in which case answer_relevancy is 1.

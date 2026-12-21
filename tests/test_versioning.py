@@ -22,7 +22,7 @@ def test_version_records_what_changes_answers(fresh):
     name, cfg = fresh(LLM_PROVIDER="openai", OPENAI_MODEL="gpt-4.1-mini")
     assert name == f"automind-dev-{cfg['fingerprint']}" and len(cfg["fingerprint"]) == 8
     assert cfg["model_generation"] == "gpt-4.1-mini"
-    assert cfg["prompt_router"] == "v2" and cfg["prompt_answer"] == "v1"
+    assert cfg["prompt_router"] == "v3" and cfg["prompt_answer"] == "v2"   # the pinned version
     assert {"use_reranker", "rerank_top_n", "embedding_model", "git_commit",
             "code_hash"} <= cfg.keys()
 

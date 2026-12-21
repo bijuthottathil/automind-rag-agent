@@ -53,6 +53,11 @@ jobs:
       - run: psql "$DATABASE_URL" -q -f db/schema.sql && make ingest PY=python
       - run: python evals/retrieval_ladder.py --with-llm --router --gate
       - run: python evals/run_eval.py --name nightly
+      - name: Scorecard in the job summary
+        if: always()
+        run: |
+          python evals/scorecard.py --candidate "$(ls evals/reports/*-nightly.json | tail -1)"
+          cat evals/reports/scorecard.md >> "$GITHUB_STEP_SUMMARY"
       - run: python evals/agent_eval.py
       - run: python evals/redteam_eval.py
       - uses: actions/upload-artifact@v4

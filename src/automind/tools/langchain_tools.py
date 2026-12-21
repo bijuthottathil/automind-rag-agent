@@ -10,17 +10,23 @@ from automind.tools import calculators as calc
 from automind.tools import documents as docs
 
 
-@tool
+def _with_sources(hits: list) -> tuple[str, list]:
+    """The text the model reads, and an artifact it never sees: (chunk id, source) per passage,
+    so the run can report which documents it retrieved."""
+    return docs.format_hits(hits), [(h.chunk_id, h.source) for h in hits]
+
+
+@tool(response_format="content_and_artifact")
 def search_documents(query: str, doc_types: list[str] | None = None,
                      model_keys: list[str] | None = None,
-                     stock_ids: list[str] | None = None) -> str:
+                     stock_ids: list[str] | None = None) -> tuple[str, list]:
     """Search dealership documents. Returns passages with citation tags.
     doc_types: any of spec, manual, warranty, pricing_policy, review, review_summary,
     inspection, vehicle_history.
     model_keys: e.g. toyota_rav4, honda_crv, toyota_camry, honda_civic, ford_f150,
     subaru_outback, mazda_cx5, hyundai_tucson. stock_ids: e.g. AC-1042."""
     with span("search_documents", kind="tool", query=query):
-        return docs.search_documents(query, doc_types, model_keys, stock_ids)
+        return _with_sources(docs.find_documents(query, doc_types, model_keys, stock_ids))
 
 
 @tool
@@ -30,12 +36,12 @@ def list_sources() -> str:
         return json.dumps(docs.list_sources())
 
 
-@tool
-def get_section(source: str, section_contains: str) -> str:
+@tool(response_format="content_and_artifact")
+def get_section(source: str, section_contains: str) -> tuple[str, list]:
     """Fetch a section by source id and a phrase from its heading,
     e.g. source='warranty_policy', section_contains='Exclusions'."""
     with span("get_section", kind="tool", source=source):
-        return docs.get_section(source, section_contains)
+        return _with_sources(docs.find_section(source, section_contains))
 
 
 @tool(args_schema=inv.InventoryFilter)

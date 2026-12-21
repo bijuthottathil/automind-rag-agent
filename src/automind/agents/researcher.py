@@ -41,8 +41,9 @@ def research(task: str, context: str = "") -> Finding:
                   for tc in (m.tool_calls or [])]
     evidence = "\n\n".join(m.content for m in out["messages"]
                            if m.type == "tool" and isinstance(m.content, str))
+    passages = [tuple(p) for m in out["messages"] if m.type == "tool" for p in (m.artifact or [])]
     final = out["messages"][-1].content
     notes = final if isinstance(final, str) else "".join(
         b.get("text", "") for b in final if isinstance(b, dict))
     return Finding(task=task, notes=f"{notes}\n\n<evidence>\n{evidence}\n</evidence>",
-                   tools_used=tools_used)
+                   tools_used=tools_used, passages=passages)

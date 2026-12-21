@@ -26,10 +26,12 @@ def load_corpus() -> tuple[dict[str, str], set[str]]:
     return texts, tags
 
 
-def main() -> int:
+def main(paths: list[str] | None = None) -> int:
     texts, tags = load_corpus()
     bad = checked = 0
-    for line in (ROOT / "evals" / "golden.jsonl").read_text().splitlines():
+    files = [Path(a) for a in paths or []] or [ROOT / "evals" / "golden.jsonl"]
+    lines = [x for f in files for x in f.read_text().splitlines() if x]
+    for line in lines:
         it = json.loads(line)
         for q in it["expected_contexts"]:
             checked += 1
@@ -47,4 +49,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

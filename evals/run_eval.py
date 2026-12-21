@@ -10,8 +10,8 @@ quality and operations side by side:
   Operational   p50/p95 latency, retrieval latency, tokens and cost per request, error rate
 
 Usage:
-  python evals/run_eval.py --limit 30          # PR gate (stratified sample)
-  python evals/run_eval.py                     # full golden set (nightly)
+  python evals/run_eval.py --limit 30          # quick check (stratified sample)
+  python evals/run_eval.py                     # full golden set (release evidence)
   python evals/run_eval.py --no-judge          # skip LLM-judged metrics
 Exit code 1 if any gate in thresholds.yaml fails.
 """
@@ -43,7 +43,7 @@ from metrics import (  # noqa: E402
 from automind import versioning  # noqa: E402
 from automind.agentops import start_run  # noqa: E402
 from automind.agents.graph import ask, build_graph  # noqa: E402
-from automind.config import get_settings  # noqa: E402
+from automind.config import get_settings, model_for  # noqa: E402
 from automind.generation.prompts import PROMPT_VERSION  # noqa: E402
 
 
@@ -60,6 +60,11 @@ def stratified(items: list[dict], limit: int | None) -> list[dict]:
                 out.append(by[cat][i])
         i += 1
     return out
+
+
+def _judge_prompt() -> str:
+    from judge import JUDGE_PROMPT
+    return JUDGE_PROMPT
 
 
 def evaluate(item: dict, graph, use_judge: bool) -> dict:
@@ -85,9 +90,9 @@ def evaluate(item: dict, graph, use_judge: bool) -> dict:
               if k in ("latency_ms", "retrieval_ms", "input_tokens", "output_tokens",
                        "cost_usd", "llm_calls", "tool_calls")}}
     contexts = state.get("contexts", [])
-    row["context_precision"] = (context_precision(state.get("context_sources", []),
-                                                  item["expected_sources"])
-                                if state.get("context_sources") else None)
+    # Nothing retrieved when documents were expected scores 0, it does not drop out of the average
+    row["context_precision"] = context_precision(state.get("context_sources", []),
+                                                 item["expected_sources"])
     row["context_recall"] = context_recall(item["expected_contexts"], contexts)
     row["citation_accuracy"] = (citation_accuracy(state.get("citations", []),
                                                   item["expected_citations"])
@@ -139,6 +144,8 @@ def main() -> int:
     ap.add_argument("--name", default="e2e")
     ap.add_argument("--golden", type=Path, default=HERE / "golden.jsonl",
                     help="golden set to score against (evals/golden_broken.jsonl must FAIL)")
+    ap.add_argument("--no-register", action="store_true",
+                    help="log the run but never register a version (held-out and control sets)")
     args = ap.parse_args()
 
     golden = [json.loads(x) for x in args.golden.read_text().splitlines() if x]
@@ -154,8 +161,15 @@ def main() -> int:
     by_cat = {c: summarize([r for r in rows if r["category"] == c])
               for c in sorted({r["category"] for r in rows})}
     report = {"date": date.today().isoformat(), "name": args.name, "n": len(rows),
+              "meta": {"app_version": versioning.version_name(),
+                       "git_commit": versioning.git_commit(), "golden": args.golden.name,
+                       "generation_model": model_for("generation"),
+                       "judge_model": None if args.no_judge else model_for("eval"),
+                       "judge_prompt": None if args.no_judge else _judge_prompt()},
               "scores": scores, "by_category": by_cat, "rows": rows}
     out = HERE / "reports" / f"{date.today().isoformat()}-{args.name}.json"
+    if out.exists():   # a second run today keeps the first as .prev.json
+        out.replace(out.with_suffix(".prev.json"))
     out.write_text(json.dumps(report, indent=2, default=str))
 
     gates = yaml.safe_load((HERE / "thresholds.yaml").read_text())
@@ -167,7 +181,8 @@ def main() -> int:
         lines.append(f"{k:<24}{str(v):>10}{str(g if g is not None else cap or '-'):>10}"
                      f"{'  FAIL' if bad else ''}")
 
-    registry_note = log_to_mlflow(args.name, rows, scores, report, passed=not failed)
+    registry_note = log_to_mlflow(args.name, rows, scores, report, passed=not failed,
+                                  register=not args.no_register)
     print("\n".join(lines))
     print(f"report: {out}")
     if registry_note:
@@ -175,7 +190,8 @@ def main() -> int:
     return 1 if failed else 0
 
 
-def log_to_mlflow(name: str, rows: list, scores: dict, report: dict, passed: bool) -> str:
+def log_to_mlflow(name: str, rows: list, scores: dict, report: dict, passed: bool,
+                  register: bool = True) -> str:
     """Log the run, link its metrics to this configuration's version (a LoggedModel) and, when
     every gate passed, register that version as "automind" with the alias "candidate".
     MLflow problems are reported, never allowed to change the eval's result."""
@@ -183,7 +199,6 @@ def log_to_mlflow(name: str, rows: list, scores: dict, report: dict, passed: boo
         import mlflow
 
         from automind import versioning
-        from automind.config import model_for
 
         # Shell variable, then .env (the same server the app traces to), then the local file
         mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI")
@@ -206,6 +221,8 @@ def log_to_mlflow(name: str, rows: list, scores: dict, report: dict, passed: boo
             mlflow.log_dict(report, "report.json")
         if not model_id:
             return "mlflow: no model version (see warning above)"
+        if not register:
+            return f"mlflow: logged as '{name}'; not registered (--no-register)"
         if not passed:
             return f"mlflow: {app_version} not registered (gates failed)"
         number = versioning.register(model_id, scores)

@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>AutoMind eval scorecard</title>
+<meta name="claude:search" content="Evaluation scorecard for the AutoMind assistant. Shows each release gate with its score, 95% interval and whether the sample is large enough to prove it, plus a negative control, per-question changes and the retrieval experiment ladder. A white report page with interval charts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Spectral:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f1f5);--dim:light-dark(#595b66,#a9abba);--line:light-dark(#dcdde3,#2c2e40);--acc:light-dark(#1d2bd8,#8f9aff);--band:light-dark(#c3c8f7,#343b85);--good:light-dark(#087443,#5fd39b);--bad:light-dark(#b42318,#ff9288);--warn:light-dark(#8a5200,#f2b95c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:clamp(28px,5vw,64px) max(16px,4vw)}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance}h1{font-size:clamp(32px,5vw,52px);max-width:20ch;margin:0 0 16px}h2{font-size:clamp(24px,3vw,32px);margin:0 0 10px}
+p{max-width:68ch;margin:0 0 22px}small{display:block;font-size:13px;color:var(--dim);font-weight:400}section{margin-top:clamp(44px,6vw,72px)}
+.gate,.axis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr);gap:24px;align-items:center}.gate{border-top:1px solid var(--line);padding:12px 0}
+.plot{position:relative;height:32px}.plot>*{position:absolute}.plot u{top:11px;height:10px;background:var(--band);border-radius:4px}.plot s{top:0;bottom:0;width:2px;background:var(--ink);margin-left:-1px}.plot em{top:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
+.axis div{grid-column:2;position:relative;height:24px;font-size:13px;color:var(--dim)}.axis span{position:absolute;transform:translateX(-50%)}
+.key{font-size:14px;color:var(--dim)}.st{font-weight:600;font-size:14px}.st i{font-style:normal}.proven{color:var(--good)}.fail{color:var(--bad)}.unproven,.incomplete{color:var(--warn)}.not{color:var(--dim)}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}.ops strong{display:block;font-size:36px;line-height:1.2}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 28px;margin:0}dt{font-size:13px;color:var(--dim)}dd{margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 16px 9px 0;border-top:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}th{font-size:13px;color:var(--dim);font-weight:400;border:0}
+.rung{display:grid;grid-template-columns:170px 1fr 52px;gap:2px 16px;align-items:center;padding:9px 0}.rung div{height:14px}.rung i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}.rung small{grid-column:2/-1}
+@media(max-width:640px){.gate{grid-template-columns:1fr;gap:6px}.axis{display:none}.rung{grid-template-columns:1fr 52px}.rung>span:first-child{grid-column:1/-1}.rung small{grid-column:1/-1}}
+</style></head><body><main>
+<h1>{{headline}}</h1>
+<p>A gate is proven only when the whole 95% interval clears it. A perfect score on a few questions is not enough.</p>
+<p class="key">Dot: score. Shaded bar: 95% interval. Vertical line: gate.</p>
+{{gates}}<div class="axis"><div>{{ticks}}</div></div>
+<section><h2>Speed, cost and errors</h2><div class="ops">{{ops}}</div></section>
+{{body}}
+<section><h2>What was tested</h2><dl>{{facts}}</dl></section>
+<section><h2>Limits</h2><p>All dealership data is synthetic. Intervals treat questions as a random sample, but the golden set is generated from templates, so real uncertainty is larger. Red-team and multi-step agent evals are separate runs and are not included here.</p></section>
+</main></body></html>

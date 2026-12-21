@@ -81,7 +81,13 @@ def prompt_versions() -> dict[str, str]:
     from automind.agents import graph
 
     versions = {p.name.split(".")[0]: "v1" for p in (ROOT / "prompts").glob("*.v1.yaml")}
-    versions.update(router=graph.ROUTER_PROMPT, sql_filter=graph.SQL_FILTER_PROMPT)
+    from automind.agents.memory import MEMORY_PROMPT
+    from automind.generation.prompts import ANSWER_PROMPT
+
+    versions.update(router=graph.ROUTER_PROMPT, sql_filter=graph.SQL_FILTER_PROMPT,
+                    inventory_answer=graph.INVENTORY_ANSWER_PROMPT, analyst=graph.ANALYST_PROMPT,
+                    answer=ANSWER_PROMPT, memory=MEMORY_PROMPT)
+    versions.pop("judge", None)   # eval-only: recorded in the report, not in the app version
     return dict(sorted(versions.items()))
 
 
