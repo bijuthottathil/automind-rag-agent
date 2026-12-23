@@ -1,6 +1,6 @@
 STEP ?= 1
 
-.PHONY: heldout eval-heldout eval-check eval-compare scorecard eval-quick review eks-up eks-down eks-check baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-broken suspects eval-full agent-eval redteam lab release version
+.PHONY: eval-mlflow eval-mlflow-broken heldout eval-heldout eval-check eval-compare scorecard eval-quick review eks-up eks-down eks-check baseline improve install data golden up down db-schema load ingest api ui mcp test lint validate-golden ladder eval eval-broken suspects eval-full agent-eval redteam lab release version
 
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python)
 
@@ -95,6 +95,12 @@ review:            ## a person confirms golden labels, most debatable first (ARG
 eval-broken:       ## negative test: wrong ground truth in 13 sampled questions, gates must FAIL
 	$(PY) evals/run_eval.py --limit 30 --golden evals/golden_broken.jsonl --name e2e-broken
 
+eval-mlflow:       ## 30 questions scored by MLflow's own judges next to ours; report only (billed)
+	$(PY) evals/mlflow_eval.py --name fixed
+
+eval-mlflow-broken: ## the same with the broken answer key: correctness must drop (billed)
+	$(PY) evals/mlflow_eval.py --name broken --golden evals/golden_broken.jsonl
+
 suspects:          ## questions that missed a check in the latest eval, golden-vs-app blame
 	$(PY) evals/suspects.py $(or $(REPORT),latest) $(GOLDEN)
 
@@ -113,7 +119,7 @@ redteam:
 lab:
 	$(PY) labs/01_tokens_and_effort.py
 
-eks-up:            ## low-cost EKS demo stack (asks first; ~$0.27/hour until eks-down)
+eks-up:            ## low-cost EKS demo stack (asks first; ~$0.25/hour until eks-down)
 	deploy/eks/demo/up.sh
 
 eks-down:          ## delete the EKS demo stack and audit for anything still billing

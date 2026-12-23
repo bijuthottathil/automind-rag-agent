@@ -125,6 +125,16 @@ make scorecard REPORT=new.json BASELINE=old.json CONTROL=broken.json
 `BASELINE` lists each question whose score changed. `CONTROL` is a run from `make eval-broken`: the gates must
 catch it.
 
+### The same questions in MLflow's evaluation framework
+
+`make eval-mlflow` (`evals/mlflow_eval.py`) answers 30 golden questions and scores each answer three ways:
+MLflow's built-in judges (`mlflow_*`), our judge (`current_*`) and the exact checks as custom scorers. Results
+are in the MLflow experiment `automind-genai-eval`, under Evaluation runs, question by question with each judge's
+reasoning. `make eval-mlflow-broken` uses the broken answer key; select both runs there to compare them.
+
+It is report only. `make eval` and `thresholds.yaml` still decide a release: MLflow's judges answer yes or no and
+ours scores 0 to 1, so the gates cannot be reused without recalibrating them.
+
 ### Size of the golden set
 
 Each gate needs enough questions that one wrong answer still leaves it provable; a test enforces this. The
