@@ -1,4 +1,6 @@
 # AutoMind AI
+<img width="2580" height="1464" alt="image" src="https://github.com/user-attachments/assets/33fc2379-f4b2-4fce-bcdc-55a71ffc00c3" />
+
 
 An automotive intelligence assistant for a used-car dealership (autocorp.ai). It answers customer and staff
 questions from manuals, warranty and pricing policies, inspection reports, vehicle histories, reviews and live
