@@ -84,7 +84,10 @@ class Settings(BaseSettings):
     parent_max_chars: int = 2500
 
     # Abstain gate: below these, answer "Not covered by the sources."
-    min_top_score: float = 0.35
+    # Reranker relevance, 0..1. Low on purpose: it only has to stop clearly unrelated passages, the
+    # answer prompt handles the rest. On the golden set (2026-12-23) 0.001 rejects 0 of 189
+    # answerable questions and 58 of 68 unanswerable ones; 0.35 would reject 15 good questions.
+    min_top_score: float = 0.001
     min_supporting_chunks: int = 1
 
     # SQL tools

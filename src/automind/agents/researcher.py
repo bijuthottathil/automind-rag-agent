@@ -5,6 +5,7 @@ statistics or run a calculator, grades what came back, and re-queries until it h
 """
 from functools import lru_cache
 
+import psycopg
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
@@ -17,6 +18,14 @@ from automind.tools.langchain_tools import RESEARCH_TOOLS
 MAX_STEPS = 12  # recursion limit: bounds cost and stops tool loops
 
 
+def tool_error(e: Exception) -> str:
+    """The model can fix its own bad arguments. It cannot fix a missing column or a permission, so
+    those stop the run with the real error instead of retrying until MAX_STEPS."""
+    if isinstance(e, psycopg.ProgrammingError):
+        raise e
+    return f"Error: {e!r}\nPlease fix your mistakes."
+
+
 @lru_cache
 def researcher_graph():
     model = chat("generation").bind_tools(RESEARCH_TOOLS)
@@ -26,7 +35,7 @@ def researcher_graph():
 
     g = StateGraph(MessagesState)
     g.add_node("agent", agent)
-    g.add_node("tools", ToolNode(RESEARCH_TOOLS, handle_tool_errors=True))
+    g.add_node("tools", ToolNode(RESEARCH_TOOLS, handle_tool_errors=tool_error))
     g.add_edge(START, "agent")
     g.add_conditional_edges("agent", tools_condition)   # tool call -> tools, else END
     g.add_edge("tools", "agent")

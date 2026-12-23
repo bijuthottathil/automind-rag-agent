@@ -58,7 +58,7 @@ flowchart LR
    - **RAG**: filters from the intent (document type), model aliases ("CR-V" → `honda_crv`) and stock
      numbers (`AC-1027`). Postgres full-text and pgvector run side by side, are fused with reciprocal rank fusion,
      then reranked by a cross-encoder. Comparisons search once per model and interleave, so each car gets
-     evidence. If the best reranked score is below 0.35 the answer abstains instead of guessing.
+     evidence. If the best reranked score is below 0.001 (`MIN_TOP_SCORE`) the answer abstains instead of guessing.
    - **SQL**: the model fills an `InventoryFilter` (pydantic, enum fields). Code turns it into a parameterized,
      whitelisted query run as the `automind_reader` role in a read-only transaction. The model never writes SQL.
    - **Agentic**: a planner writes 1–4 sub-questions; ReAct researchers run in parallel (LangGraph `Send`) with

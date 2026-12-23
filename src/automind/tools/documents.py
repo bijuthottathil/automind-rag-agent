@@ -19,7 +19,7 @@ def find_documents(query: str, doc_types: list[str] | None = None,
                    model_keys: list[str] | None = None, stock_ids: list[str] | None = None,
                    top_n: int = 5) -> list[Hit]:
     hits = rerank(query, hybrid_search(query, Filters(doc_types, model_keys, stock_ids)), top_n)
-    hits = [h for h in hits if h.score >= 0.2]
+    hits = [h for h in hits if h.score >= get_settings().min_top_score]
     return expand_to_parents(hits) if get_settings().use_parent_context else hits
 
 

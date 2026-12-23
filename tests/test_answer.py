@@ -14,7 +14,7 @@ def test_citations_map_to_tags_and_ignore_out_of_range():
 
 def test_abstain_when_evidence_weak():
     assert not evidence_is_strong([])
-    assert not evidence_is_strong([hit(1, 0.1), hit(2, 0.05)])
+    assert not evidence_is_strong([hit(1, 0.0009), hit(2, 0.0001)])
     assert evidence_is_strong([hit(1, 0.9), hit(2, 0.6)])
 
 
