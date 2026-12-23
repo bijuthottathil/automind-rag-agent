@@ -1,0 +1,56 @@
+# Postgres 16 + pgvector for the demo, in the cluster (production uses RDS, see ../README.md).
+# Data lives on an encrypted EBS gp3 volume, so it survives pod restarts. An EBS volume belongs to
+# one availability zone: fine for a one-node demo, one reason production should not do this.
+# up.sh creates the automind-db secret and applies db/schema.sql; teardown.sh deletes the volume
+# BEFORE the cluster (afterwards nothing is left to delete it, and it keeps billing).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata: { name: automind-gp3 }
+provisioner: ebs.csi.aws.com
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete
+parameters:
+  type: gp3
+  encrypted: "true"
+  tagSpecification_1: "project=automind-demo"     # how teardown.sh finds a leftover volume
+---
+apiVersion: v1
+kind: Service
+metadata: { name: automind-db, namespace: automind }
+spec:
+  selector: { app: automind-db }
+  ports: [{ port: 5432, targetPort: 5432 }]       # ClusterIP: not reachable from the internet
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: automind-db, namespace: automind }
+spec:
+  serviceName: automind-db
+  replicas: 1
+  selector: { matchLabels: { app: automind-db } }
+  template:
+    metadata: { labels: { app: automind-db } }
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          env:
+            - { name: POSTGRES_USER, value: automind }
+            - { name: POSTGRES_DB, value: automind }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: automind-db, key: password } }
+            # A subdirectory: the volume root holds lost+found, which initdb refuses
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          # Over TCP: the temporary server during first-time init listens on the socket only
+          readinessProbe:
+            exec: { command: [pg_isready, -h, 127.0.0.1, -U, automind, -d, automind] }
+            periodSeconds: 5
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 1Gi } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: automind-gp3
+        resources: { requests: { storage: 5Gi } }

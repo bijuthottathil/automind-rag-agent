@@ -2,19 +2,26 @@
 # - one Graviton node (arm64: the image builds natively on Apple-silicon Macs)
 # - public subnets and NO NAT gateway (a NAT gateway alone is ~$33/month)
 # - no load balancer by default: reach the UI with kubectl port-forward
-# Created and deleted by up.sh / teardown.sh. ~$0.27/hour with RDS; delete when done.
+# Created and deleted by up.sh / teardown.sh. ~$0.25/hour; delete when done.
 apiVersion: eksctl.io/v1alpha5
 kind: ClusterConfig
 metadata:
   name: automind-demo
   region: us-east-1
-  version: "1.33"
+  version: "1.35"
   tags: { project: automind-demo }
 vpc:
   nat: { gateway: Disable }
+addons:                               # the EBS driver backs the Postgres volume (postgres.yaml)
+  - name: eks-pod-identity-agent
+  - name: aws-ebs-csi-driver
+    podIdentityAssociations:
+      - namespace: kube-system
+        serviceAccountName: ebs-csi-controller-sa
+        permissionPolicyARNs: ["arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicyV2"]
 managedNodeGroups:
   - name: app
-    instanceType: t4g.xlarge          # 4 vCPU / 16 GiB arm64: API (embedder + reranker), UI, MLflow
+    instanceType: t4g.xlarge          # 4 vCPU / 16 GiB arm64: API (embedder + reranker), UI, MLflow, Postgres
     desiredCapacity: 1
     minSize: 1
     maxSize: 1

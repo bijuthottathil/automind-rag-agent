@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Create the AutoMind DEMO stack on AWS: EKS (1 Graviton node, no NAT), RDS Postgres 16 with
-# pgvector, ECR images, MLflow, the API and the UI. About 35-45 minutes, ~$0.27/hour while it runs.
+# Create the AutoMind DEMO stack on AWS: EKS (1 Graviton node, no NAT), Postgres 16 with
+# pgvector in the cluster, ECR images, MLflow, the API and the UI. About 30-40 minutes, ~$0.25/hour
+# while it runs.
 #
 #   deploy/eks/demo/up.sh                        # asks before creating anything
 #   YES=1 deploy/eks/demo/up.sh                  # no prompt
@@ -14,7 +15,6 @@ ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$ROOT"
 CLUSTER=automind-demo
 REGION="${AWS_REGION:-us-east-1}"
-DB_ID=automind-demo-db
 STATE="$ROOT/deploy/eks/.state"          # git-ignored: DB password and test keys
 NS=automind
 TAG="$(git rev-parse --short HEAD)$(git diff --quiet || echo -dirty)"
@@ -39,10 +39,9 @@ cat <<EOF
 AutoMind EKS demo -> AWS account ${ACCOUNT:0:4}******** in $REGION
   EKS control plane   \$0.10/h
   t4g.xlarge node     \$0.13/h
-  RDS db.t4g.micro    \$0.02/h  (+20 GB gp3)
-  public IPs, ECR     ~\$0.02/h
+  disks, IP, ECR      ~\$0.02/h  (Postgres runs in the cluster)
   ---------------------------------
-  about \$0.27/hour (~\$6.50/day). ${PUBLIC_UI:+Public UI load balancer +\$0.025/h.}
+  about \$0.25/hour (~\$6/day). ${PUBLIC_UI:+Public UI load balancer +\$0.025/h.}
   Nothing stops billing until you run deploy/eks/demo/teardown.sh
 EOF
 if [ "${YES:-}" != 1 ]; then
@@ -86,48 +85,16 @@ fi
 aws eks update-kubeconfig --region "$REGION" --name "$CLUSTER" --alias "$CLUSTER" >/dev/null
 kubectl config use-context "$CLUSTER" >/dev/null
 
-# ---------------------------------------------------------------- database
-say "RDS Postgres 16 ($DB_ID, 5-10 minutes on first run)"
-VPC_ID="$(aws eks describe-cluster --region "$REGION" --name "$CLUSTER" --query cluster.resourcesVpcConfig.vpcId --output text)"
-CLUSTER_SG="$(aws eks describe-cluster --region "$REGION" --name "$CLUSTER" --query cluster.resourcesVpcConfig.clusterSecurityGroupId --output text)"
-if [ ! -f "$STATE/db_password" ]; then
-  openssl rand -hex 20 > "$STATE/db_password"; chmod 600 "$STATE/db_password"
-fi
-DB_PW="$(cat "$STATE/db_password")"
-if ! aws rds describe-db-instances --region "$REGION" --db-instance-identifier "$DB_ID" >/dev/null 2>&1; then
-  # shellcheck disable=SC2046
-  aws rds create-db-subnet-group --region "$REGION" --db-subnet-group-name "$DB_ID" \
-    --db-subnet-group-description "AutoMind demo" \
-    --subnet-ids $(aws ec2 describe-subnets --region "$REGION" --filters "Name=vpc-id,Values=$VPC_ID" \
-                   --query 'Subnets[].SubnetId' --output text) >/dev/null 2>&1 || true
-  DB_SG="$(aws ec2 describe-security-groups --region "$REGION" \
-            --filters "Name=group-name,Values=$DB_ID" "Name=vpc-id,Values=$VPC_ID" \
-            --query 'SecurityGroups[0].GroupId' --output text)"
-  if [ "$DB_SG" = None ]; then
-    DB_SG="$(aws ec2 create-security-group --region "$REGION" --group-name "$DB_ID" \
-              --description "AutoMind demo Postgres: cluster only" --vpc-id "$VPC_ID" \
-              --query GroupId --output text)"
-    # Only the cluster's nodes and pods reach the database; it has no public address.
-    aws ec2 authorize-security-group-ingress --region "$REGION" --group-id "$DB_SG" \
-      --protocol tcp --port 5432 --source-group "$CLUSTER_SG" >/dev/null
-  fi
-  aws rds create-db-instance --region "$REGION" --db-instance-identifier "$DB_ID" \
-    --engine postgres --engine-version 16 --db-instance-class db.t4g.micro \
-    --allocated-storage 20 --storage-type gp3 \
-    --master-username automind --master-user-password "$DB_PW" --db-name automind \
-    --vpc-security-group-ids "$DB_SG" --db-subnet-group-name "$DB_ID" \
-    --no-publicly-accessible --no-multi-az --backup-retention-period 0 \
-    --tags Key=project,Value=automind-demo >/dev/null
-fi
-aws rds wait db-instance-available --region "$REGION" --db-instance-identifier "$DB_ID"
-DB_HOST="$(aws rds describe-db-instances --region "$REGION" --db-instance-identifier "$DB_ID" \
-            --query 'DBInstances[0].Endpoint.Address' --output text)"
-DB_URL="postgresql://automind:$DB_PW@$DB_HOST:5432/automind?sslmode=require"
-
 # ---------------------------------------------------------------- namespace, config, secrets
 say "Namespace, config and secrets"
 kubectl apply -f deploy/k8s/namespace.yaml >/dev/null
 kubectl -n "$NS" get sa automind >/dev/null 2>&1 || kubectl -n "$NS" create sa automind >/dev/null
+if [ ! -s "$STATE/db_password" ]; then
+  openssl rand -hex 20 > "$STATE/db_password"; chmod 600 "$STATE/db_password"
+fi
+DB_PW="$(cat "$STATE/db_password")"
+DB_HOST="automind-db.$NS.svc"
+DB_URL="postgresql://automind:$DB_PW@$DB_HOST:5432/automind"
 kubectl apply -f deploy/k8s/configmap.yaml >/dev/null      # MLflow at mlflow.automind.svc:5000
 # The app's keys and model settings from .env. Drop the local database, local MLflow and anything
 # pointing at localhost (e.g. a local LiteLLM gateway): pods cannot reach your Mac.
@@ -138,15 +105,19 @@ dropped="$(grep -E '^[A-Z_]+=.*(localhost|127\.0\.0\.1|host\.minikube)' .env | c
 echo "DATABASE_URL=$DB_URL" >> "$ENVF"
 kubectl -n "$NS" create secret generic automind-secrets --from-env-file="$ENVF" \
   --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+kubectl -n "$NS" create secret generic automind-db --from-literal=password="$DB_PW" \
+  --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 kubectl -n "$NS" create secret generic mlflow-backend \
-  --from-literal=uri="postgresql+psycopg2://automind:$DB_PW@$DB_HOST:5432/mlflow?sslmode=require" \
+  --from-literal=uri="postgresql+psycopg2://automind:$DB_PW@$DB_HOST:5432/mlflow" \
   --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 
+say "Postgres 16 + pgvector (in the cluster, on an EBS volume)"
+kubectl apply -f deploy/eks/demo/postgres.yaml >/dev/null
+kubectl -n "$NS" rollout status statefulset/automind-db --timeout=10m
+
 say "Database schema (pgvector, tables, read-only role) and the MLflow database"
-psql_pod() {  # run psql inside the cluster: the database is not reachable from the internet
-  kubectl -n "$NS" run "db-init-$RANDOM" --rm -i --restart=Never --quiet --image=postgres:16-alpine \
-    --env="PGPASSWORD=$DB_PW" -- psql "host=$DB_HOST user=automind dbname=automind sslmode=require" \
-    -v ON_ERROR_STOP=1 -q "$@"
+psql_pod() {  # run psql in the database pod: the database is not reachable from the internet
+  kubectl -n "$NS" exec -i automind-db-0 -- psql -U automind -d automind -v ON_ERROR_STOP=1 -q "$@"
 }
 psql_pod -f - < db/schema.sql
 printf "SELECT 'CREATE DATABASE mlflow' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'mlflow')\\\\gexec\n" | psql_pod -f -
@@ -164,7 +135,9 @@ fi
 kubectl -n "$NS" wait --for=condition=complete job/automind-ingest --timeout=30m
 
 say "API and UI"
-img deploy/k8s/api.yaml | kubectl apply -f - >/dev/null
+# One node: a smaller CPU request and at most 2 API pods, so a rolling update still has room.
+img deploy/k8s/api.yaml | sed -e 's/requests: { cpu: "1"/requests: { cpu: 500m/' -e 's/maxReplicas: 10/maxReplicas: 2/' |
+  kubectl apply -f - >/dev/null
 img deploy/k8s/ui.yaml | kubectl apply -f - >/dev/null
 kubectl -n "$NS" rollout status deploy/automind-api --timeout=15m
 kubectl -n "$NS" rollout status deploy/mlflow --timeout=5m
@@ -199,5 +172,5 @@ $(printf '\033[1;32m')AutoMind is running on EKS.$(printf '\033[0m')
   kubectl -n $NS port-forward svc/mlflow 5001:5000        -> http://localhost:5001
   Test keys: $STATE/staff.key  $STATE/customer.key
 
-  Billing ~\$0.27/hour. When you are done:  deploy/eks/demo/teardown.sh
+  Billing ~\$0.25/hour. When you are done:  deploy/eks/demo/teardown.sh
 EOF

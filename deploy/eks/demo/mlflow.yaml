@@ -1,4 +1,4 @@
-# MLflow for the demo: traces go to a "mlflow" database on the same RDS instance, artifacts to the
+# MLflow for the demo: traces go to a "mlflow" database on the same Postgres, artifacts to the
 # pod's disk (lost on restart; fine for a recording). Image: deploy/minikube/mlflow/Dockerfile.
 apiVersion: v1
 kind: Service

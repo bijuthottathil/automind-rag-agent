@@ -1,4 +1,4 @@
-# Postgres + pgvector for AutoMind on minikube (RDS on EKS). The schema ConfigMap is created from
+# Postgres + pgvector for AutoMind on minikube (EKS: ../../eks/demo/postgres.yaml, or RDS in production). The schema ConfigMap is created from
 # db/schema.sql (see README) and runs only when the volume is first initialised.
 apiVersion: apps/v1
 kind: StatefulSet
