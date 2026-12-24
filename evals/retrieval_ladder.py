@@ -171,7 +171,12 @@ def main() -> int:
     mlflow = None
     try:
         import mlflow as _m
+
+        from automind.config import get_settings
+        if not os.getenv("MLFLOW_TRACKING_URI"):
+            os.environ.pop("MLFLOW_TRACKING_URI", None)     # an empty variable would hide .env's
         _m.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI")
+                            or get_settings().mlflow_tracking_uri
                             or f"sqlite:///{HERE / 'reports' / 'mlflow.db'}")
         _m.set_experiment("automind-retrieval-ladder")
         mlflow = _m
